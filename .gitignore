@@ -1,0 +1,21 @@
+# Ngữ cảnh chat và tài liệu nguồn chỉ dùng cục bộ
+/.hermes.md
+/docs/HANDOFF.md
+/docs/.project-inputs/
+
+# Dữ liệu gốc, weights và output phát sinh
+/data/raw/
+/weights/
+/runs/
+*.pt
+
+# Môi trường và cache Python
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Cấu hình cục bộ và bí mật
+/.env
+/.env.*
+!/.env.example
