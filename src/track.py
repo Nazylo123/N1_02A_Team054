@@ -58,7 +58,7 @@ def run(args):
     for frame in frames:
         if not (args.images / frame.name).is_file():
             raise ValueError(f'Missing frame: {frame.name}')
-    tracker = Path(ultralytics.__file__).parent / 'cfg' / 'trackers' / 'bytetrack.yaml'
+    tracker = getattr(args, 'tracker', None) or Path(ultralytics.__path__[0]) / 'cfg' / 'trackers' / 'bytetrack.yaml'
     if not tracker.is_file():
         raise ValueError(f'ByteTrack config not found: {tracker}')
     model = YOLO(str(args.weights.resolve()), task='detect')
@@ -82,7 +82,7 @@ def run(args):
             if image is None or image.shape[:2] != (frame.height, frame.width):
                 raise ValueError(f'Unreadable frame or unexpected dimensions: {frame.name}')
             boxes = model.track(image, persist=True, tracker=str((args.out / 'bytetrack.yaml').resolve()),
-                                classes=car_ids, conf=0.1, imgsz=640, device=args.device, verbose=False)[0].boxes
+                                classes=car_ids, conf=0.1, imgsz=args.imgsz, device=args.device, verbose=False)[0].boxes
             if boxes is None or boxes.id is None or len(boxes) == 0:
                 empty.append(frame.index)
                 continue
@@ -95,7 +95,7 @@ def run(args):
 
     summary = dict(sequence_id=first.sequence, frames_processed=len(frames), first_source_frame=first.source,
                    last_source_frame=frames[-1].source, width=first.width, height=first.height, fps=first.fps,
-                   weights=args.weights.name, class_name='car', tracker='bytetrack.yaml', imgsz=640, confidence=0.1,
+                   weights=args.weights.name, class_name='car', tracker='bytetrack.yaml', imgsz=args.imgsz, confidence=0.1,
                    device=args.device, python=platform.python_version(), ultralytics=ultralytics.__version__,
                    torch=str(torch.__version__), opencv=cv2.__version__, lap=lap.__version__, tracking_rows=rows,
                    distinct_track_ids=len(id_set), empty_frame_indices=empty, seconds=round(perf_counter()-start, 3))
@@ -108,7 +108,11 @@ def main():
     for option in ('manifest', 'images', 'weights', 'out'):
         parser.add_argument(f'--{option}', type=Path, required=True)
     parser.add_argument('--device', default='cpu', help='cpu or CUDA device index (e.g. 0)')
+    parser.add_argument('--imgsz', type=int, default=640, help='YOLO inference image size')
+    parser.add_argument('--tracker', type=Path, help='Local ByteTrack YAML; copied into the run directory')
     args = parser.parse_args()
+    if args.imgsz <= 0 or args.imgsz % 32:
+        parser.error('--imgsz must be a positive multiple of 32')
     try:
         run(args)
     except (OSError, ValueError, KeyError, ImportError) as exc:
