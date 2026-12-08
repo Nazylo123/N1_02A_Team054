@@ -6,7 +6,13 @@ import io
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
-SEQUENCES = {'clip01': 'b1c66a42-6f7d68ca', 'clip04': 'b1cd1e94-549d0bfe'}
+SEQUENCES = {
+    'clip01': 'b1c66a42-6f7d68ca',
+    'clip02': 'b1c9c847-3bda4659',
+    'clip03': 'b1ca2e5d-84cf9134',
+    'clip04': 'b1cd1e94-549d0bfe',
+    'clip05': 'b1cebfb7-284f5117',
+}
 FIELDS = ('sequence_id', 'frame_index', 'source_frame', 'filename', 'width', 'height', 'fps')
 
 

@@ -1,0 +1,4 @@
+﻿STT,Clip ID,Nhánh & Cấu hình,Frame / Tên ảnh,Track ID,Loại lỗi,Ảnh hưởng đến chỉ số,Mô tả ngắn của QC (Giang),Trạng thái sửa,Người ghi
+1,kickoff_60f,AI-assisted (YOLO26m-960),"frame 11, 26",ID ?,Khung thừa (FP),Chỉnh / Xóa khung,Ví dụ: Nhận nhầm nắp ca-pô xe gắn camera ở đáy ảnh,Chờ kiểm tra,Giang (mẫu)
+2,kickoff_60f,AI-assisted (YOLO26m-640),frame 41,ID ?,Sót xe (FN),Vẽ lại (+1),Ví dụ: Bỏ sót xe nhỏ bên trái xe đen,Chờ kiểm tra,Giang (mẫu)
+3,clip03,AI-assisted (YOLO26m-640),frame 52 -> 53,ID 7 -> 12,ID switch,ID switch (+1),Ví dụ: Cùng 1 xe bị đổi mã khi xe khác lướt qua,Chưa sửa,Giang (mẫu)

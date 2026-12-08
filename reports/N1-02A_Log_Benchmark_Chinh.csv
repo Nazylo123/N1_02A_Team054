@@ -1,0 +1,12 @@
+﻿STT,Giai đoạn,Clip ID,Sequence ID,Số frame,Độ khó,Nhánh,Cấu hình AI,Người gán / sửa,Người QC,TG máy chạy (giây),TG import (phút),TG gán/sửa (phút),TG QC + sửa lại (phút),Tổng TG lao động (phút) [*],TG TB (giây/frame),Số lần vẽ lại / chuỗi [*],Số lần chỉnh box,Số ID switch [*],Số track bị đứt,Kết luận QC,Link CVAT / Ghi chú
+1,Pilot / Tham khảo,kickoff_60f,b213e4eb-09c01a17,60,Trung bình,Manual,-,Bùi Lê Đình Văn,Nguyễn Hán Trường Giang,0,0,167.43,27.32,194.75,194.75,,,,,Đạt sau sửa,"Đã duyệt 60/60 ảnh (chỉ lớp car). Gán: 2h47p26s, Tổng: 3h14p45s."
+2,Pilot / Tham khảo,kickoff_60f,b213e4eb-09c01a17,60,Trung bình,AI-assisted,YOLO26m-640 + ByteTrack,,Nguyễn Hán Trường Giang,,,,,,,,,,,,Đối chiếu với bản gán tay 60 ảnh để chọn cấu hình
+3,Pilot / Tham khảo,kickoff_60f,b213e4eb-09c01a17,60,Trung bình,AI-assisted,YOLO26m-960 + ByteTrack,,Nguyễn Hán Trường Giang,,,,,,,,,,,,Lưu ý kiểm tra khung thừa nắp ca-pô frame 11 & 26
+4,Benchmark chính thức,clip05,b1cebfb7-284f5117,100,Dễ,Manual,-,Người A (điền tên),Nguyễn Hán Trường Giang,0,0,,,,,,,,,,Ban ngày cầu vượt thoáng. Người A vẽ tay.
+5,Benchmark chính thức,clip05,b1cebfb7-284f5117,100,Dễ,AI-assisted,YOLO26m-[640/960] + ByteTrack,Người B (điền tên),Nguyễn Hán Trường Giang,,,,,,,,,,,,"Cùng clip05, Người B sửa nhãn máy."
+6,Benchmark chính thức,clip03,b1ca2e5d-84cf9134,100,Khó,Manual,-,Người B (đổi vai),Nguyễn Hán Trường Giang,0,0,,,,,,,,,,Phố đêm đông xe. Đổi vai: Người B vẽ tay.
+7,Benchmark chính thức,clip03,b1ca2e5d-84cf9134,100,Khó,AI-assisted,YOLO26m-[640/960] + ByteTrack,Người A (đổi vai),Nguyễn Hán Trường Giang,,,,,,,,,,,,"Cùng clip03, Người A sửa nhãn máy."
+8,Benchmark chính thức,clip02,b1c9c847-3bda4659,100,Trung bình - Khó,Manual,-,Người A (điền tên),Nguyễn Hán Trường Giang,0,0,,,,,,,,,,Ban ngày nhiều xe gần & cắt mép (tùy chọn mở rộng).
+9,Benchmark chính thức,clip02,b1c9c847-3bda4659,100,Trung bình - Khó,AI-assisted,YOLO26m-[640/960] + ByteTrack,Người B (điền tên),Nguyễn Hán Trường Giang,,,,,,,,,,,,"Cùng clip02, sửa nhãn máy."
+10,Benchmark chính thức,clip04,b1cd1e94-549d0bfe,100,Trung bình,Manual,-,Người B (đổi vai),Nguyễn Hán Trường Giang,0,0,,,,,,,,,,Qua gầm cầu vượt sáng-tối (tùy chọn mở rộng).
+11,Benchmark chính thức,clip04,b1cd1e94-549d0bfe,100,Trung bình,AI-assisted,YOLO26m-[640/960] + ByteTrack,Người A (đổi vai),Nguyễn Hán Trường Giang,,,,,,,,,,,,"Cùng clip04, sửa nhãn máy."

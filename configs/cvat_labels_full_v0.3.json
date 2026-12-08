@@ -1,0 +1,12 @@
+[
+  {"name":"car","color":"#2196f3","type":"rectangle","attributes":[]},
+  {"name":"truck","color":"#ff7043","type":"rectangle","attributes":[]},
+  {"name":"bus","color":"#ffc107","type":"rectangle","attributes":[]},
+  {"name":"pedestrian","color":"#66bb6a","type":"rectangle","attributes":[]},
+  {"name":"motor","color":"#ab47bc","type":"rectangle","attributes":[]},
+  {"name":"bicycle","color":"#26c6da","type":"rectangle","attributes":[]},
+  {"name":"rider","color":"#ec407a","type":"rectangle","attributes":[]},
+  {"name":"traffic_sign","color":"#8d6e63","type":"rectangle","attributes":[]},
+  {"name":"traffic_light","color":"#ef5350","type":"rectangle","attributes":[]},
+  {"name":"train","color":"#607d8b","type":"rectangle","attributes":[]}
+]
