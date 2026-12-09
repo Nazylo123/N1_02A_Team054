@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Team054 · Giao việc &amp; QC Tracking 2D</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <small class="eyebrow">TEAM054 / N1-02A · CVAT WORKFLOW</small>
+        <h1>Bảng giao việc &amp; QC</h1>
+      </div>
+      <div class="topbar-actions">
+        <span id="user-pill" class="pill" hidden></span>
+        <button id="refresh-btn" type="button" class="btn-ghost" hidden>Làm mới</button>
+        <button id="logout" type="button" class="btn-outline" hidden>Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <p id="mode" class="mode-banner"></p>
+    <div id="progress-wrap" class="progress-wrap" hidden>
+      <div class="progress-head">
+        <span id="progress-label">Đang truyền tải…</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+    </div>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+    <form id="login" class="card auth-card" hidden>
+      <h2>Đăng nhập tài khoản nhóm</h2>
+      <p class="muted">Dùng tài khoản Supabase do Lead cấp. Không nhập mật khẩu CVAT tại đây.</p>
+      <label>Email
+        <input name="email" type="email" required autocomplete="username" placeholder="ten@team054.local">
+      </label>
+      <label>Mật khẩu web nhóm
+        <input name="password" type="password" required autocomplete="current-password">
+      </label>
+      <button type="submit">Đăng nhập</button>
+    </form>
+
+    <section id="demo" class="card demo-card" hidden>
+      <h2>Chế độ Demo cục bộ (chưa cấu hình Supabase)</h2>
+      <p class="muted">Chọn một vai trò bên dưới để thử toàn bộ quy trình Lead → Member → QC, đổi người nhận, Auto-QC file XML/ZIP thật và xuất CSV. Trạng thái lưu tạm trong trình duyệt.</p>
+      <div class="demo-buttons" id="demo-buttons"></div>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="stats-grid" id="stats"></div>
+
+      <details id="assign-box" class="card assign-card" hidden open>
+        <summary>Giao gói công việc mới (Lead)</summary>
+        <form id="assign" class="assign-form">
+          <div class="form-grid">
+            <label>Tên việc *
+              <input name="title" required maxlength="120" placeholder="Ví dụ: Clip05 · AI-assisted (100f)">
+            </label>
+            <label>Mã clip
+              <input name="clip_name" maxlength="80" placeholder="Ví dụ: clip05">
+            </label>
+            <label>Nhánh thực hiện
+              <select name="mode">
+                <option value="ai_assisted">AI-assisted (có prelabel)</option>
+                <option value="manual">Manual (gán từ đầu)</option>
+              </select>
+            </label>
+            <label>Giao cho Member *
+              <select name="assignee" required></select>
+            </label>
+          </div>
+          <label>Ghi chú / hướng dẫn cho Member
+            <textarea name="instructions" rows="2" maxlength="1000" placeholder="Lưu ý guideline, kiểm tra ID switch, bật outside khi xe khuất…"></textarea>
+          </label>
+          <label>Gói dữ liệu ZIP (≤ 50 MB, tạo bằng <code>src/pack_bundle.py</code>)
+            <input type="file" name="package" accept=".zip" required>
+          </label>
+          <div id="bundle-preview" class="preview-box" hidden></div>
+          <div class="form-actions">
+            <button type="submit">Giao việc</button>
+          </div>
+        </form>
+      </details>
+
+      <section class="card toolbar-card">
+        <div class="toolbar-head">
+          <h2 id="list-heading">Danh sách công việc</h2>
+          <div class="toolbar-right">
+            <button id="export-csv" type="button" class="btn-secondary" hidden>Xuất CSV báo cáo</button>
+          </div>
+        </div>
+        <div class="filters">
+          <input id="filter-query" type="search" placeholder="Tìm theo tên việc, clip, ghi chú…">
+          <select id="filter-status" aria-label="Lọc trạng thái">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="assigned">Đã giao</option>
+            <option value="submitted">Chờ QC duyệt</option>
+            <option value="changes_requested">Cần sửa lại</option>
+            <option value="approved">Đã duyệt</option>
+            <option value="cancelled">Đã hủy</option>
+          </select>
+          <select id="filter-mode" aria-label="Lọc nhánh">
+            <option value="all">Tất cả nhánh</option>
+            <option value="ai_assisted">AI-assisted</option>
+            <option value="manual">Manual</option>
+          </select>
+          <select id="filter-assignee" aria-label="Lọc người nhận" hidden>
+            <option value="all">Tất cả Member</option>
+          </select>
+        </div>
+      </section>
+
+      <div id="jobs" class="jobs-list"></div>
+    </section>
+  </main>
+</body>
+</html>
