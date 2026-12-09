@@ -1,0 +1,9 @@
+# Candidate V2 ByteTrack config tuned on dev clips (clip01, clip04) for 5 FPS BDD100K MOT.
+# Keep configs/bytetrack-baseline.yaml unchanged for V1 benchmark reproducibility.
+tracker_type: bytetrack
+track_high_thresh: 0.20
+track_low_thresh: 0.10
+new_track_thresh: 0.20
+track_buffer: 30
+match_thresh: 0.90
+fuse_score: true

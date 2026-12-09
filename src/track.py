@@ -45,6 +45,21 @@ def load_manifest(path):
     return frames
 
 
+def is_ego_hood_box(x1, y1, x2, y2, width, height,
+                    min_width_ratio=0.80, min_y1_ratio=0.55, min_y2_ratio=0.92):
+    """Return True when a box matches an ego-vehicle hood/dashboard artifact at the bottom edge."""
+    if width <= 0 or height <= 0:
+        return False
+    cx1 = max(0.0, min(float(width), float(x1)))
+    cy1 = max(0.0, min(float(height), float(y1)))
+    cx2 = max(0.0, min(float(width), float(x2)))
+    cy2 = max(0.0, min(float(height), float(y2)))
+    bw = cx2 - cx1
+    if bw <= 0 or cy2 <= cy1:
+        return False
+    return (bw / width >= min_width_ratio) and (cy1 / height >= min_y1_ratio) and (cy2 / height >= min_y2_ratio)
+
+
 def run(args):
     import cv2
     import lap  # Verify the tracker dependency before starting inference.
@@ -71,8 +86,11 @@ def run(args):
     shutil.copyfile(args.manifest, args.out / 'frames.csv')
     first = frames[0]
     rows = 0
+    filtered_hood = 0
     id_set = set()
     empty = []
+    conf = float(getattr(args, 'conf', 0.1))
+    filter_ego_hood = bool(getattr(args, 'filter_ego_hood', False))
     start = perf_counter()
     with (args.out / 'tracking.csv').open('w', encoding='utf-8', newline='') as stream:
         writer = csv.writer(stream)
@@ -82,20 +100,28 @@ def run(args):
             if image is None or image.shape[:2] != (frame.height, frame.width):
                 raise ValueError(f'Unreadable frame or unexpected dimensions: {frame.name}')
             boxes = model.track(image, persist=True, tracker=str((args.out / 'bytetrack.yaml').resolve()),
-                                classes=car_ids, conf=0.1, imgsz=args.imgsz, device=args.device, verbose=False)[0].boxes
+                                classes=car_ids, conf=conf, imgsz=args.imgsz, device=args.device, verbose=False)[0].boxes
             if boxes is None or boxes.id is None or len(boxes) == 0:
                 empty.append(frame.index)
                 continue
+            frame_rows = 0
             for x1, y1, x2, y2, track_id, confidence, cls in boxes.data.cpu().tolist():
                 if int(cls) != car_ids[0]:
                     raise ValueError(f'Unexpected class on frame {frame.index}: {cls}')
+                if filter_ego_hood and is_ego_hood_box(x1, y1, x2, y2, frame.width, frame.height):
+                    filtered_hood += 1
+                    continue
                 writer.writerow((frame.sequence, frame.index, int(track_id), 'car', x1, y1, x2, y2, confidence))
                 rows += 1
+                frame_rows += 1
                 id_set.add(int(track_id))
+            if frame_rows == 0:
+                empty.append(frame.index)
 
     summary = dict(sequence_id=first.sequence, frames_processed=len(frames), first_source_frame=first.source,
                    last_source_frame=frames[-1].source, width=first.width, height=first.height, fps=first.fps,
-                   weights=args.weights.name, class_name='car', tracker='bytetrack.yaml', imgsz=args.imgsz, confidence=0.1,
+                   weights=args.weights.name, class_name='car', tracker='bytetrack.yaml', imgsz=args.imgsz, confidence=conf,
+                   filter_ego_hood=filter_ego_hood, filtered_ego_hood_boxes=filtered_hood,
                    device=args.device, python=platform.python_version(), ultralytics=ultralytics.__version__,
                    torch=str(torch.__version__), opencv=cv2.__version__, lap=lap.__version__, tracking_rows=rows,
                    distinct_track_ids=len(id_set), empty_frame_indices=empty, seconds=round(perf_counter()-start, 3))
@@ -109,10 +135,15 @@ def main():
         parser.add_argument(f'--{option}', type=Path, required=True)
     parser.add_argument('--device', default='cpu', help='cpu or CUDA device index (e.g. 0)')
     parser.add_argument('--imgsz', type=int, default=640, help='YOLO inference image size')
+    parser.add_argument('--conf', type=float, default=0.1, help='YOLO detection confidence threshold')
     parser.add_argument('--tracker', type=Path, help='Local ByteTrack YAML; copied into the run directory')
+    parser.add_argument('--filter-ego-hood', action='store_true',
+                        help='Filter wide bottom-edge ego-vehicle hood/dashboard false positives')
     args = parser.parse_args()
     if args.imgsz <= 0 or args.imgsz % 32:
         parser.error('--imgsz must be a positive multiple of 32')
+    if not (0.0 < args.conf <= 1.0):
+        parser.error('--conf must be in (0, 1]')
     try:
         run(args)
     except (OSError, ValueError, KeyError, ImportError) as exc:
