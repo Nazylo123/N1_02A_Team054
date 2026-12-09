@@ -50,6 +50,34 @@ class ToCvatTests(unittest.TestCase):
             # Clamped xtl from -5 -> 0.00
             self.assertEqual(boxes[0].attrib['xtl'], '0.00')
 
+    def test_convert_filter_ego_hood_removes_dashboard_track_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = root / 'frames.csv'
+            tracking = root / 'tracking.csv'
+            out_xml = root / 'filtered.xml'
+
+            with manifest.open('w', encoding='utf-8', newline='') as f:
+                w = csv.writer(f)
+                w.writerow(['sequence_id', 'frame_index', 'source_frame', 'filename', 'width', 'height', 'fps'])
+                for i in range(3):
+                    w.writerow(['seqA', i, 11 + i, f'seqA-{11+i:07d}.jpg', 1280, 720, 5])
+
+            with tracking.open('w', encoding='utf-8', newline='') as f:
+                w = csv.writer(f)
+                w.writerow(['sequence_id', 'frame_index', 'track_id', 'class', 'x1', 'y1', 'x2', 'y2', 'confidence'])
+                # Real car track
+                w.writerow(['seqA', 0, 1, 'car', 200, 300, 350, 420, 0.85])
+                w.writerow(['seqA', 1, 1, 'car', 205, 302, 355, 422, 0.88])
+                # Ego-hood false-positive track
+                w.writerow(['seqA', 0, 5, 'car', 5, 615, 1275, 718, 0.42])
+                w.writerow(['seqA', 1, 5, 'car', 2, 612, 1278, 719, 0.45])
+
+            n_tracks, _ = convert(tracking, manifest, out_xml, classes=['car'], filter_ego_hood=True)
+            self.assertEqual(n_tracks, 1)
+            tree = ET.fromstring(out_xml.read_bytes())
+            self.assertEqual(len(tree.findall('track')), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

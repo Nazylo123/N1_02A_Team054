@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.track import load_manifest
+from src.track import is_ego_hood_box, load_manifest
 
 
 class ManifestTests(unittest.TestCase):
@@ -24,3 +24,12 @@ class ManifestTests(unittest.TestCase):
         for second in (['clip', 2, 12, '12.jpg', 1280, 720, 5], ['clip', 1, 12, '../12.jpg', 1280, 720, 5]):
             with self.subTest(second=second), self.assertRaises(ValueError):
                 self.load([['clip', 0, 11, '11.jpg', 1280, 720, 5], second])
+
+    def test_ego_hood_filter_matches_bottom_wide_artifact_only(self):
+        # Wide dashboard/hood artifacts observed in clip05 & clip03
+        self.assertTrue(is_ego_hood_box(8, 618, 1274, 717, 1280, 720))
+        self.assertTrue(is_ego_hood_box(2, 464, 1277, 713, 1280, 720))
+        # Normal cars near bottom edge or large close cars should NOT be filtered
+        self.assertFalse(is_ego_hood_box(400, 350, 960, 715, 1280, 720))
+        self.assertFalse(is_ego_hood_box(10, 420, 480, 718, 1280, 720))
+        self.assertFalse(is_ego_hood_box(100, 200, 1200, 500, 1280, 720))
