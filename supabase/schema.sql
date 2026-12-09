@@ -36,6 +36,7 @@ create table public.jobs (
 create index jobs_assignee_idx on public.jobs (assignee_id);
 create index jobs_status_idx on public.jobs (status);
 create index jobs_created_idx on public.jobs (created_at desc);
+create index jobs_reviewed_by_idx on public.jobs (reviewed_by);
 
 alter table public.profiles enable row level security;
 alter table public.jobs enable row level security;
@@ -74,7 +75,7 @@ $$;
 
 revoke all on function team_private.is_lead(),
   team_private.is_reviewer(),
-  team_private.package_exists_for_lead(text) from public;
+  team_private.package_exists_for_lead(text) from public, anon;
 grant execute on function team_private.is_lead(),
   team_private.is_reviewer(),
   team_private.package_exists_for_lead(text) to authenticated;
@@ -296,7 +297,7 @@ revoke all on function
   public.request_changes(uuid, text, integer),
   public.reassign_job(uuid, uuid),
   public.cancel_job(uuid, text)
-from public;
+from public, anon;
 
 grant execute on function
   public.submit_job(uuid, text, integer, jsonb),
