@@ -1,0 +1,114 @@
+{
+  "ref_file": "annotations\\corrected\\clip03_ai_Duc_corrected.zip",
+  "pred_file": "annotations\\prelabel\\clip03_prelabel_m640.xml",
+  "label": "car",
+  "iou_threshold": 0.5,
+  "frames_evaluated": 100,
+  "ref_tracks": 19,
+  "pred_tracks": 31,
+  "tp": 537,
+  "fp": 66,
+  "fn": 59,
+  "precision": 0.8905,
+  "recall": 0.901,
+  "f1": 0.8957,
+  "mean_iou": 0.8612,
+  "id_switches": 13,
+  "track_breaks": 14,
+  "missed_ref_tracks": 0,
+  "missed_ref_track_ids": [],
+  "fn_segments_proxy_redraws": 25,
+  "id_switch_events": [
+    {
+      "frame": 23,
+      "ref_track_id": 6,
+      "prev_pred_id": 6,
+      "new_pred_id": 11,
+      "after_gap": true
+    },
+    {
+      "frame": 31,
+      "ref_track_id": 8,
+      "prev_pred_id": 8,
+      "new_pred_id": 14,
+      "after_gap": true
+    },
+    {
+      "frame": 31,
+      "ref_track_id": 9,
+      "prev_pred_id": 9,
+      "new_pred_id": 13,
+      "after_gap": true
+    },
+    {
+      "frame": 45,
+      "ref_track_id": 8,
+      "prev_pred_id": 14,
+      "new_pred_id": 5,
+      "after_gap": true
+    },
+    {
+      "frame": 46,
+      "ref_track_id": 5,
+      "prev_pred_id": 5,
+      "new_pred_id": 19,
+      "after_gap": true
+    },
+    {
+      "frame": 53,
+      "ref_track_id": 10,
+      "prev_pred_id": 17,
+      "new_pred_id": 13,
+      "after_gap": false
+    },
+    {
+      "frame": 59,
+      "ref_track_id": 12,
+      "prev_pred_id": 17,
+      "new_pred_id": 22,
+      "after_gap": true
+    },
+    {
+      "frame": 70,
+      "ref_track_id": 9,
+      "prev_pred_id": 13,
+      "new_pred_id": 25,
+      "after_gap": true
+    },
+    {
+      "frame": 71,
+      "ref_track_id": 15,
+      "prev_pred_id": 24,
+      "new_pred_id": 26,
+      "after_gap": true
+    },
+    {
+      "frame": 72,
+      "ref_track_id": 15,
+      "prev_pred_id": 26,
+      "new_pred_id": 24,
+      "after_gap": false
+    },
+    {
+      "frame": 75,
+      "ref_track_id": 15,
+      "prev_pred_id": 24,
+      "new_pred_id": 26,
+      "after_gap": false
+    },
+    {
+      "frame": 93,
+      "ref_track_id": 15,
+      "prev_pred_id": 26,
+      "new_pred_id": 29,
+      "after_gap": true
+    },
+    {
+      "frame": 96,
+      "ref_track_id": 16,
+      "prev_pred_id": 27,
+      "new_pred_id": 22,
+      "after_gap": false
+    }
+  ]
+}
