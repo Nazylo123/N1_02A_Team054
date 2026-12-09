@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Team054 — CVAT Workflow Bridge",
+  "version": "0.2.0",
+  "description": "Tự động nạp gói ZIP prelabel/manual, xuất bản sửa kèm Auto-QC và soi bài QC ngay trên CVAT local.",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:8080/*",
+        "http://127.0.0.1:8080/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "panel.mjs",
+        "cvat_api.mjs",
+        "zip.mjs",
+        "qc.mjs"
+      ],
+      "matches": [
+        "http://localhost:8080/*",
+        "http://127.0.0.1:8080/*"
+      ]
+    }
+  ]
+}
