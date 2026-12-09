@@ -2,10 +2,10 @@
 1,Pilot / Tham khảo,kickoff_60f,b213e4eb-09c01a17,60,Trung bình,Manual,-,Bùi Lê Đình Văn,Nguyễn Hán Trường Giang,0,0,167.43,27.32,194.75,194.75,,,,,Đạt sau sửa,"Đã duyệt 60/60 ảnh (chỉ lớp car). Gán: 2h47p26s, Tổng: 3h14p45s."
 2,Pilot / Tham khảo,kickoff_60f,b213e4eb-09c01a17,60,Trung bình,AI-assisted,YOLO26m-640 + ByteTrack,,Nguyễn Hán Trường Giang,,,,,,,,,,,,Đối chiếu với bản gán tay 60 ảnh để chọn cấu hình
 3,Pilot / Tham khảo,kickoff_60f,b213e4eb-09c01a17,60,Trung bình,AI-assisted,YOLO26m-960 + ByteTrack,,Nguyễn Hán Trường Giang,,,,,,,,,,,,Lưu ý kiểm tra khung thừa nắp ca-pô frame 11 & 26
-4,Benchmark chính thức,clip05,b1cebfb7-284f5117,100,Dễ,Manual,-,Bùi Lê Đình Văn,Nguyễn Hán Trường Giang,0,0,,,,,,,,,,Ban ngày cầu vượt thoáng. Văn vẽ tay (sáng 09/12).
-5,Benchmark chính thức,clip05,b1cebfb7-284f5117,100,Dễ,AI-assisted,YOLO26m-640 + ByteTrack,Cù Việt Đức,Nguyễn Hán Trường Giang,,,,,,,,,,,,"Cùng clip05, Đức sửa nhãn máy (sáng 09/12)."
-6,Benchmark chính thức,clip03,b1ca2e5d-84cf9134,100,Khó,Manual,-,Cù Việt Đức,Nguyễn Hán Trường Giang,0,0,,,,,,,,,,Phố đêm đông xe. Đổi vai: Đức vẽ tay (chiều 09/12).
-7,Benchmark chính thức,clip03,b1ca2e5d-84cf9134,100,Khó,AI-assisted,YOLO26m-640 + ByteTrack,Bùi Lê Đình Văn,Nguyễn Hán Trường Giang,,,,,,,,,,,,"Cùng clip03, Văn sửa nhãn máy (chiều 09/12)."
+4,Benchmark chính thức,clip05,b1cebfb7-284f5117,100,Dễ,Manual,-,Bùi Lê Đình Văn,Nguyễn Hán Trường Giang,0,0,,,,,,,,,,Ban ngày cầu vượt thoáng. Văn vẽ tay (09/12).
+5,Benchmark chính thức,clip05,b1cebfb7-284f5117,100,Dễ,AI-assisted,YOLO26m-640 + ByteTrack,Cù Việt Đức,Nguyễn Hán Trường Giang,70.28,1.0,93.77,,94.77,56.86,12,,15,5,Chờ QC,"Đức sửa xong: 1h33p46g (93.77p) + ~1p import. Đối chiếu XML: 12 track vẽ mới hoàn toàn (44 đoạn FN), xóa 81 box FP, prelabel có 15 ID switch / 5 track đứt. Chờ Giang QC."
+6,Benchmark chính thức,clip03,b1ca2e5d-84cf9134,100,Khó,Manual,-,Cù Việt Đức,Nguyễn Hán Trường Giang,0,0,121.16,,121.16,72.7,,,,,Chờ QC,"Phố đêm đông xe. Đức vẽ tay xong: 121p09g47 (121.16 phút), đang chờ Giang QC."
+7,Benchmark chính thức,clip03,b1ca2e5d-84cf9134,100,Khó,AI-assisted,YOLO26m-640 + ByteTrack,Bùi Lê Đình Văn,Nguyễn Hán Trường Giang,50.7,,,,,,,,,,,"Cùng clip03, Văn sửa nhãn máy (máy chạy 50.702s, 31 track / 603 box)."
 8,Dự phòng,clip02,b1c9c847-3bda4659,100,Trung bình - Khó,Manual,-,,Nguyễn Hán Trường Giang,0,0,,,,,,,,,,Dự phòng (không bắt buộc trong đợt 48h).
 9,Dự phòng,clip02,b1c9c847-3bda4659,100,Trung bình - Khó,AI-assisted,YOLO26m-640 + ByteTrack,,Nguyễn Hán Trường Giang,,,,,,,,,,,,Dự phòng.
 10,Dự phòng,clip04,b1cd1e94-549d0bfe,100,Trung bình,Manual,-,,Nguyễn Hán Trường Giang,0,0,,,,,,,,,,Dự phòng.
