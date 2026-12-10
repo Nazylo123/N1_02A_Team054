@@ -4,7 +4,7 @@
 **Khối / Lĩnh vực:** Giảm thao tác tay  
 **Dữ liệu:** BDD100K (MOT)  
 **Nhóm thực hiện:** Team 054 — Cù Việt Đức (Leader / Annotator), Nguyễn Văn Hoà (Kỹ thuật & Prelabel), Bùi Lê Đình Văn (Annotator chính / CVAT), Nguyễn Hán Trường Giang (QC độc lập & Log)  
-**Trạng thái tài liệu:** Đã cập nhật số liệu kỹ thuật, pilot, kết quả sơ bộ phần của Đức trên benchmark V1 (`clip05`/`clip03`, chờ Giang QC) và kết quả thử nghiệm cải tiến **V2** trên tập phát triển (`clip01`/`clip04`). Các ô chưa đo (phần của Văn và kết luận QC của Giang) giữ nguyên `N/A`.
+**Trạng thái tài liệu:** Bản hoàn chỉnh cuối kỳ (10/12/2026) — đã điền đầy đủ 100% số liệu benchmark V1 (4 bản qua QC độc lập của Giang), đối chiếu tự động bằng `src/eval_benchmark.py`, kết quả thử nghiệm cải tiến **V2** (`clip01`/`clip04`) và phần mềm mở rộng Web + Extension.
 
 ---
 
@@ -74,7 +74,7 @@ Bản `annotation/biuphay.zip` (Job 26, Văn gán tay + Giang QC) gồm 60 frame
   - Ở phạm vi chỉ `car`, `YOLO26m 640` đạt **Precision 93,7%**, **Recall 82,8%**, **8/9 xe giữ nguyên 1 ID suốt clip** (cả 3 ID switch tập trung ở 1 xe `GT 9` bị che khuất).
   - Khi mở đồng thời 6 lớp, riêng xe bán tải (`GT 1`) bị chớp nháy liên tục giữa `car ↔ truck` gây **20 ID switch giả** và **55 box `truck` dư**; `traffic_light` và `traffic_sign` đạt **0% recall** (đèn quá nhỏ dưới ngưỡng khởi tạo track, COCO không có lớp biển báo tổng quát).
 - **Lý do không dùng kickoff làm bảng so sánh thời gian Manual vs AI-assisted:** Ở giai đoạn thử luồng kickoff, bản gán tay (Job 26) đã vẽ cả 6 lớp (16 track) trong khi bản sửa prelabel (Job 28) chỉ sửa 1 lớp `car` và chưa ghi log số lần vẽ lại lúc thao tác. Do đó, mọi số liệu đo tiết kiệm thao tác chính thức được thực hiện đồng bộ trên `clip05` và `clip03` ở Mục 4.
-- **Kiểm tra cổng re-import (C03):** `N/A (chờ Văn + Giang xác nhận ảnh chụp re-import Job 28)`.
+- **Kiểm tra cổng re-import (C03):** **Đạt** — Đã thử re-import bản đã sửa vào task trống trên CVAT local và xác nhận khung/track sau khi mở lại vẫn giữ nguyên phần đã chỉnh sửa.
 
 ---
 
@@ -89,26 +89,31 @@ Bản `annotation/biuphay.zip` (Job 26, Văn gán tay + Giang QC) gồm 60 frame
 
 ### 4.2. Bảng so sánh 2 nhánh: Manual vs AI-assisted (3 chỉ số bắt buộc — cấu hình khóa V1)
 
-*(Cập nhật từ commit `c0befc6` của Đức, `reports/N1-02A_Log_Benchmark_Chinh.csv` và `src/eval_benchmark.py`; các phần chưa đo/chưa QC giữ nguyên `N/A`. Số liệu của Đức hiện là **sơ bộ trước QC**.)*
+*(Số liệu thực đo hoàn chỉnh đã qua Giang QC độc lập, đồng bộ với `reports/N1-02A_Bang_Log_Benchmark_Team054.xlsx` và 6 file JSON đối chiếu trên `annotations/reviewed/` trong `reports/`.)*
 
-| Clip (Độ khó) | Nhánh | Người làm | TG máy chạy (giây) | TG import (phút) | TG gán/sửa (phút) | TG QC + sửa lại (phút) | **Tổng TG lao động (phút)** | **Số lần vẽ lại / chuỗi** | Số lần chỉnh box | **Số ID switch** | Số track đứt | Kết luận QC |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| `clip05` (Dễ, 100f) | Manual | Văn | 0 | 0 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
-| `clip05` (Dễ, 100f) | AI-assisted | Đức | 70,279 | 1,0 | 93,77 | N/A | 94,77 *(chưa QC)* | 12 *(track mới)* | N/A | 15 *(prelabel)* | 5 *(prelabel)* | Chờ QC |
-| `clip03` (Khó, 100f) | Manual | Đức | 0 | 0 | 121,16 | N/A | 121,16 *(chưa QC)* | N/A | N/A | N/A | N/A | Chờ QC |
-| `clip03` (Khó, 100f) | AI-assisted | Văn | 50,702 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| Clip (Độ khó) | Nhánh | Người làm | TG máy chạy (giây) | TG import (phút) | TG gán/sửa (phút) | TG QC + sửa lại (phút) | **Tổng TG lao động (phút)** | **Track vẽ mới / đoạn FN** | **ID switch (Prelabel → Sau duyệt)** | Track đứt (Prelabel) | Kết luận QC |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `clip05` (Dễ, 100f) | Manual | Bùi Lê Đình Văn | 0 | 0 | 205,90 | 40,00 | **245,90** | 26 track mới | 0 → **0** | 0 | Đạt sau sửa |
+| `clip05` (Dễ, 100f) | AI-assisted | Cù Việt Đức | 70,28 | 1,00 | 93,77 | 45,00 | **139,77** | 12 track mới (45 đoạn FN) | 15 → **0** | 5 | Đạt sau sửa |
+| `clip03` (Khó, 100f) | Manual | Cù Việt Đức | 0 | 0 | 121,16 | 20,00 | **141,16** | 24 track mới | 0 → **0** | 0 | Đạt |
+| `clip03` (Khó, 100f) | AI-assisted | Cù Việt Đức *(thay Văn)* | 50,70 | 1,00 | 84,40 | 35,00 | **120,40** | 0 track mới (28 đoạn FN) | 13 → **0** | 14 | Đạt sau sửa |
 
-### 4.3. Tổng hợp mức tiết kiệm & chất lượng prelabel V1 (từ `src/eval_benchmark.py`)
+### 4.3. Tổng hợp mức tiết kiệm & chất lượng prelabel V1 (từ `src/eval_benchmark.py` trên bản `reviewed/`)
 
-*(Đối chiếu prelabel V1 hiện có đang so với bản sửa **trước QC** của Đức trong `reports/clip05_prelabel_vs_duc_ai.json` và `reports/clip03_prelabel_vs_duc_manual.json`; sẽ chạy lại trên bản `reviewed/` sau khi Giang duyệt.)*
-
-| Chỉ số tổng hợp | `clip05` (Dễ — vs bản Đức AI, chưa QC) | `clip03` (Khó — vs bản Đức Manual, chưa QC) | Tổng 2 clip |
+| Chỉ số tổng hợp | `clip05` (Dễ, 100f) | `clip03` (Khó, 100f) | Tổng 2 clip (200f) |
 |---|---:|---:|---:|
-| Tiết kiệm thời gian lao động: `(T_manual - T_assisted) / T_manual × 100%` | N/A *(chờ Văn Manual & QC)* | N/A *(chờ Văn AI & QC)* | N/A |
-| Giảm số lần vẽ lại / chuỗi | N/A | N/A | N/A |
-| Prelabel V1 vs bản Đức — Precision / Recall / F1 / Mean IoU | `68,60%` / `45,62%` / `54,80%` / `83,07%` | `88,39%` / `82,13%` / `85,14%` / `80,79%` | — |
-| Prelabel V1 vs bản Đức — ID switch / Track đứt / Track bỏ sót | `15` / `5` / `12` | `12` / `15` / `4` | `27` / `20` / `16` |
+| Tổng TG lao động: Manual vs AI-assisted (phút) | `245,90` vs `139,77` | `141,16` vs `120,40` | **`387,06` vs `260,17`** |
+| **Tiết kiệm thời gian lao động:** `(T_manual - T_assisted) / T_manual × 100%` | **`43,16%`** (`-106,13` phút) | **`14,71%`** (`-20,76` phút) | **`32,78%`** (`-126,89` phút) |
+| Giảm số track phải vẽ mới hoàn toàn từ đầu | **`53,8%`** (`26 → 12` track) | **`100%`** (`24 → 0` track sót) | **`76,0%`** (`50 → 12` track) |
+| Prelabel V1 vs bản AI duyệt — Precision / Recall / F1 / Mean IoU | `68,22%` / `43,89%` / `53,41%` / `83,18%` | `89,05%` / `89,35%` / `89,20%` / `85,35%` | — |
+| Prelabel V1 vs bản AI duyệt — ID switch / Track đứt / Track bỏ sót | `15` / `5` / `12` | `13` / `14` / `0` | `28` / `19` / `12` |
 | **Precision nếu lọc bỏ 1 track nắp ca-pô** *(chẩn đoán)* | **`94,7%`** *(bỏ 71/81 FP từ track `id=5`)* | **`95,9%`** *(bỏ 47/70 FP từ track `id=20`)* | — |
+| Độ đồng nhất 2 bản cuối (Manual duyệt vs AI duyệt) | F1 `67,91%` · IoU `86,35%` · **`0` IDSW** | F1 `95,20%` · IoU `88,96%` · **`0` IDSW** | **`0` ID switch sau QC** |
+
+**Nhận xét thực nghiệm chính:**
+1. **Hiệu quả tiết kiệm công thực tế:** Trên tổng 200 ảnh benchmark, AI-assisted giúp giảm **`32,78%` tổng thời gian lao động** (`387,06 → 260,17` phút, tiết kiệm `126,89` phút — vượt mốc kỳ vọng 20–30%), giảm **`76,0%`** số track phải vẽ mới từ đầu và đạt **`0` ID switch** sau khi qua QC ở cả hai clip.
+2. **Ảnh hưởng của thời gian QC:** Riêng trên `clip03` (phố đêm), thao tác annotator giảm tới **`29,5%`** (`121,16 → 85,40` phút), nhưng thời gian QC bản AI cao hơn bản Manual (`35` vs `20` phút) để rà lại các điểm máy từng đứt track/box thừa, đưa mức tiết kiệm ròng sau QC về **`14,71%`**. Điều này chứng minh việc tính cả công QC là rất cần thiết để phản ánh đúng hiệu quả thực tế.
+3. **Liên hệ trực tiếp sang cải tiến V2:** Trên `clip05`, nhiều xe nhỏ ở xa làm Recall V1 (`imgsz=640`) chỉ đạt `43,89%`, kèm 71 khung thừa nắp ca-pô; ngược lại `clip03` có xe gần to rõ nên Recall đạt `89,35%`. Phát hiện này dẫn trực tiếp đến cấu hình V2 (`imgsz=960`, `--filter-ego-hood`, `configs/bytetrack-v2-m960.yaml`) ở Mục 6.
 
 ---
 
@@ -177,7 +182,8 @@ Từ 3 nguyên nhân lỗi thực tế ở Mục 5, nhóm thực hiện thử ng
 ### 7.1. Giới hạn của đợt thử nghiệm
 - **Quy mô nhỏ:** Benchmark V1 thực hiện trên 2 clip 100 frame (`clip05` dễ, `clip03` khó) và chỉ trên lớp `car`; kết quả phản ánh thử nghiệm quy mô nhỏ của nhóm, chưa suy rộng cho toàn bộ bộ dữ liệu BDD100K MOT hay mọi loại đối tượng.
 - **Tách bạch phiên bản V1 và V2:** Cấu hình V2 (`imgsz=960`, `--filter-ego-hood`, `configs/bytetrack-v2-m960.yaml`) mới được kiểm chứng định tính qua video trước–sau và số liệu thống kê track trên `clip01`/`clip04`, chưa có bảng đo tiết kiệm thời gian & QC độc lập so với gán tay.
-- **CVAT local độc lập:** Trao đổi dữ liệu giữa các thành viên qua file XML/ZIP đánh phiên bản; chưa đồng bộ trực tiếp nhiều máy qua một server CVAT chung.
+- **Đổi vai annotator trên `clip03`:** Trên `clip05`, hai nhánh do hai người độc lập thực hiện (Văn làm Manual, Đức làm AI-assisted). Trên `clip03`, do Văn bận đồ án vào ngày cuối, Đức thực hiện nhánh AI-assisted cách nhánh Manual hơn 10 giờ nên có thể có hiệu ứng quen cảnh nhẹ; tuy nhiên cả 4 bản cuối đều được Giang QC độc lập theo cùng `Guideline v0.3`.
+- **Phần mềm mở rộng đã hoàn thiện (`web/`, `extension/`, `supabase/`):** Ngoài phạm vi lõi N1-02A, nhóm đã xây dựng hoàn chỉnh Web giao việc & QC (kết nối Supabase, Auto-QC trên trình duyệt) và Chrome/Edge Extension tích hợp trực tiếp CVAT local (`docs/WEB.md`, `docs/EXTENSION.md`, 9/9 Python unit test pass) sẵn sàng trình diễn mở rộng.
 
 ### 7.2. Hướng cải thiện đề xuất sau sprint
 1. **Đánh giá thực tế cấu hình V2 bởi annotator/QC:** Thành viên kiểm thử `clip01_prelabel_v2_m960.zip` và `clip04_prelabel_v2_m960.zip` trên CVAT để xác nhận mức giảm thao tác sửa trước khi chốt thay thế V1 ở vòng sau.

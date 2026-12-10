@@ -1,0 +1,28 @@
+{
+  "ref_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip03_manual_reviewed.zip",
+  "pred_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip03_ai_reviewed.zip",
+  "label": "car",
+  "iou_threshold": 0.5,
+  "frames_evaluated": 100,
+  "ref_tracks": 24,
+  "pred_tracks": 19,
+  "tp": 595,
+  "fp": 6,
+  "fn": 54,
+  "precision": 0.99,
+  "recall": 0.9168,
+  "f1": 0.952,
+  "mean_iou": 0.8896,
+  "id_switches": 0,
+  "track_breaks": 3,
+  "missed_ref_tracks": 5,
+  "missed_ref_track_ids": [
+    3,
+    4,
+    6,
+    9,
+    16
+  ],
+  "fn_segments_proxy_redraws": 20,
+  "id_switch_events": []
+}

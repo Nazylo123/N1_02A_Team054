@@ -26,13 +26,13 @@ Xem hướng dẫn thao tác từng người tại [HUONG_DAN_48H_TUNG_THANH_VIE
 - [x] **C04a.1–C04a.2 — Gói 500 frames & khóa vai trò:** Đã kiểm tra SHA-256, tách riêng `clip05` (dễ) và `clip03` (khó) làm tập benchmark độc lập; gom `Guideline v0.3`, schema CVAT JSON và Excel log về repo `main`.
 
 ### Cần hoàn thành trong 48 giờ (08/12 → 10/12)
-- [ ] **C03 — Đóng cổng Re-import (Tối 08/12 · Văn + Giang):** Re-import XML đã sửa của Job 28 vào 1 task trống mới, kiểm tra frame đầu/giữa/cuối và chụp ảnh xác nhận phần sửa còn nguyên.
-- [ ] **B01 — Xuất prelabel benchmark (Tối 08/12 · Hoà):** Xuất `requirements.txt`; chạy `src.track` + `src.to_cvat` cho `clip05` (100f) và `clip03` (100f); lưu XML vào `annotations/prelabel/` và gửi thời gian máy chạy (giây).
-- [ ] **B02 — Tạo 4 task CVAT (Tối 08/12 · Văn):** Tạo `clip05_Manual`, `clip05_AI`, `clip03_Manual`, `clip03_AI` dùng đúng ZIP trong gói 500 frames và schema `configs/cvat_labels_car.json`.
-- [ ] **B03 — Benchmark `clip05` (Sáng 09/12 · Văn + Đức → Giang QC):** Văn làm Manual, Đức sửa AI-assisted; bấm giờ đầy đủ; Giang QC độc lập cả 2 bản và export vào `annotations/reviewed/`.
-- [ ] **B04 — Benchmark `clip03` (Chiều 09/12 · Đức + Văn → Giang QC):** Đổi vai — Đức làm Manual, Văn sửa AI-assisted; bấm giờ đầy đủ; Giang QC độc lập cả 2 bản và export vào `annotations/reviewed/`.
-- [ ] **B05 — Tổng hợp số liệu (Tối 09/12 – Sáng 10/12 · Giang + Đức):** Chạy `src.eval_benchmark` cho `clip05` & `clip03`; hoàn thiện bảng `reports/N1-02A_Bang_Log_Benchmark_Team054.xlsx` đủ 3 chỉ số (số lần vẽ lại, số ID switch, thời gian lao động/chuỗi).
-- [ ] **C07 — Đóng gói, Báo cáo, Slide & Video Demo (10/12 · Cả nhóm):** Hoàn thiện báo cáo thực nghiệm, slide 8–10 trang, video demo dự phòng 2–3 phút, kiểm tra lại `README.md` và nộp bài.
+- [x] **C03 — Đóng cổng Re-import (Văn + Giang):** Đã re-import bản sửa vào task trống mới, xác nhận phần sửa còn nguyên.
+- [x] **B01 — Xuất prelabel benchmark (Hoà):** Đã xuất `requirements.txt` và `annotations/prelabel/clip05_prelabel_m640.xml` (`70,28s`), `clip03_prelabel_m640.xml` (`50,70s`).
+- [x] **B02 — Tạo 4 task CVAT (Văn + Đức):** Đã tạo đủ 4 task riêng cho `clip05` và `clip03` (lớp `car`).
+- [x] **B03 — Benchmark `clip05` (Văn + Đức → Giang QC):** Hoàn tất — Manual `245,90p` vs AI-assisted `139,77p` (**tiết kiệm `43,16%`**), đã lưu vào `annotations/reviewed/`.
+- [x] **B04 — Benchmark `clip03` (Đức → Giang QC):** Hoàn tất — Manual `141,16p` vs AI-assisted `120,40p` (**tiết kiệm `14,71%`**), đã lưu vào `annotations/reviewed/`.
+- [x] **B05 — Tổng hợp số liệu (Giang + Đức):** Đã chạy `src.eval_benchmark` trên cả 4 bản duyệt và hoàn thiện `reports/N1-02A_Bang_Log_Benchmark_Team054.xlsx` (**tổng tiết kiệm `32,78%`** trên 200 ảnh).
+- [x] **C07 — Đóng gói, Báo cáo & Slide (10/12 · Cả nhóm):** Đã hoàn thiện `reports/BAO_CAO_THUC_NGHIEM_N1-02A_Team054.md`, `reports/SLIDE_VA_KICH_BAN_DEMO.md`, kiểm thử 9/9 unit test pass (chỉ còn quay video demo 2p30s & push nộp bài).
 
 ---
 
