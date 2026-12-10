@@ -4,7 +4,7 @@
 **Khối / Lĩnh vực:** Giảm thao tác tay  
 **Dữ liệu:** BDD100K (MOT)  
 **Nhóm thực hiện:** Team 054 — Cù Việt Đức (Leader / Annotator), Nguyễn Văn Hoà (Kỹ thuật & Prelabel), Bùi Lê Đình Văn (Annotator chính / CVAT), Nguyễn Hán Trường Giang (QC độc lập), Lê Quang Tuân (Tổng hợp số liệu & Báo cáo)  
-**Trạng thái tài liệu:** Bản hoàn chỉnh cuối kỳ (10/12/2026) — đã điền đầy đủ 100% số liệu benchmark V1 (4 bản qua QC độc lập của Giang), đối chiếu tự động bằng `src/eval_benchmark.py`, kết quả thử nghiệm cải tiến **V2** (`clip01`/`clip04`) và phần mềm mở rộng Web + Extension.
+**Trạng thái tài liệu:** Bản hoàn chỉnh cuối kỳ (10/12/2026) — đã điền đầy đủ 100% số liệu benchmark V1 (4 bản qua QC độc lập của Giang), đối chiếu tự động bằng `src/eval_benchmark.py`, kết quả thử nghiệm cải tiến **V2** (`clip01`/`clip04`), thí nghiệm hậu kiểm mở rộng với **BoT-SORT** (`GMC` & `GMC + ReID`) và phần mềm mở rộng Web + Extension.
 
 ---
 
@@ -175,17 +175,53 @@ Từ 3 nguyên nhân lỗi thực tế ở Mục 5, nhóm thực hiện thử ng
 | `clip01` | `b1c66a42-6f7d68ca` | 100 | 55 | 1015 | 126 | **56,938** | `annotations/prelabel/clip01_prelabel_v2_m960.{xml,zip}` |
 | `clip04` | `b1cd1e94-549d0bfe` | 100 | 22 | 395 | 29 | **44,222** | `annotations/prelabel/clip04_prelabel_v2_m960.{xml,zip}` |
 
+### 6.5. Thử nghiệm mở rộng hậu kiểm: So sánh `ByteTrack` vs `BoT-SORT` (`GMC` và `GMC + ReID`) trên bản QC (`clip03` & `clip05`)
+*(Thử nghiệm bổ sung thực hiện **sau khi đã khóa benchmark V1 và hoàn tất bản QC độc lập `annotations/reviewed/`** để đánh giá định lượng tiềm năng nâng cấp tracker cho vòng phát triển tiếp theo. Kết quả dưới đây được tách bạch hoàn toàn trong `runs/botsort-exp/` và `runs/prelabel-5clips-bundles/`, **không trộn vào bảng đo công sức V1** ở Mục 4.)*
+
+#### a) Hai chế độ cấu hình `BoT-SORT` được thử nghiệm (tích hợp sẵn trong Ultralytics `8.4.215`, `0 MB` cài thêm)
+`BoT-SORT` là một thuật toán tracking thống nhất trong Ultralytics với công tắc `with_reid` bật/tắt thành 2 chế độ:
+1. **`BoT-SORT GMC` (`with_reid: False` — `runs/botsort-exp/botsort-gmc.yaml`):** Thuần toán học/chuyển động, nâng cấp từ ByteTrack với **Kalman Filter bản mới** (ước lượng trực tiếp `w, h`) và **GMC (`gmc_method: sparseOptFlow`)** bù chuyển động rung/rẽ của camera hành trình bằng Optical Flow (chạy CPU, `+0 MB` VRAM).
+2. **`BoT-SORT ReID` (`with_reid: True`, `model: auto` — `runs/botsort-exp/botsort-reid.yaml`):** Giữ nguyên Kalman mới + GMC, bật thêm nhánh nhận diện ngoại hình (**ReID**) tái sử dụng đặc trưng từ chính backbone `YOLO26m` (`proximity_thresh=0.5`, `appearance_thresh=0.8`).
+
+Toàn bộ các cấu hình `960` dưới đây đều dùng chung detector và ngưỡng với V2 để so sánh công bằng: `YOLO26m` pretrained (`42,21 MB`, không fine-tune), `imgsz=960`, `conf=0.10`, lớp `car`, `--filter-ego-hood`, `track_high_thresh=0.20`, `track_low_thresh=0.10`, `new_track_thresh=0.20`, `track_buffer=30`, `match_thresh=0.90`, `fuse_score=True`, chạy trên `RTX 3050 Ti Laptop GPU` (`4.096 MB` VRAM — mức tiêu thụ thực tế chỉ ~`1,0–1,6 GB` VRAM, không tràn VRAM kể cả khi chạy song song Docker/CVAT local vì CVAT local chỉ dùng CPU/RAM).
+
+#### b) Kết quả đối chiếu tự động bằng `src/eval_benchmark.py` (IoU ≥ `0,50`)
+
+**1. Trên `clip03` (phố đêm, đông xe — đối chiếu với `annotations/reviewed/clip03_ai_reviewed.zip`, 19 track / 601 box):**
+
+| Cấu hình (`YOLO26m`) | TP / FP / FN | Precision | Recall | **F1** | Mean IoU | **ID switch** | **Track đứt** | Track sót | Đoạn FN vẽ bù | TG máy chạy (giây) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| V1: ByteTrack (`640`, mặc định) | `537 / 66 / 64` | `89,05%` | `89,35%` | `89,20%` | `85,35%` | `13` | `14` | `0` | `28` | `50,70` |
+| V2: ByteTrack (`960`, `th=0.20, m=0.90`) | `571 / 55 / 30` | **`91,21%`** | `95,01%` | `93,07%` | `83,11%` | `9` | `8` | `0` | `15` | `53,44` |
+| **BoT-SORT GMC (`960`, tắt ReID)** | **`584 / 64 / 17`** | `90,12%` | `97,17%` | **`93,51%`** | **`89,69%`** | **`6`** | `5` | **`0`** | `10` | `57,41` |
+| BoT-SORT ReID (`960`, `model: auto`) | `589 / 80 / 12` | `88,04%` | **`98,00%`** | `92,76%` | `89,57%` | `7` | **`4`** | `0` | **`8`** | `48,22` |
+
+**2. Trên `clip05` (ban ngày, cầu vượt, nhiều xe nhỏ ở xa — đối chiếu với `annotations/reviewed/clip05_ai_reviewed.zip`, 34 track / 401 box):**
+
+| Cấu hình (`YOLO26m`) | TP / FP / FN | Precision | Recall | **F1** | Mean IoU | **ID switch** | **Track đứt** | Track sót | Đoạn FN vẽ bù | TG máy chạy (giây) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| V1: ByteTrack (`640`, mặc định) | `176 / 82 / 225` | **`68,22%`** | `43,89%` | `53,41%` | **`83,18%`** | `15` | **`5`** | `12` | `45` | `70,28` |
+| V2: ByteTrack (`960`, `th=0.20, m=0.90`) | `217 / 116 / 184` | `65,17%` | `54,11%` | `59,13%` | `79,12%` | `14` | `9` | `11` | `46` | `50,70` |
+| **BoT-SORT GMC (`960`, tắt ReID)** | **`310 / 212 / 91`** | `59,39%` | `77,31%` | **`67,17%`** | `81,86%` | **`5`** | `8` | `7` | `34` | `47,33` |
+| BoT-SORT ReID (`960`, `model: auto`) | `326 / 286 / 75` | `53,27%` | **`81,30%`** | `64,36%` | `81,52%` | `8` | `8` | **`6`** | **`31`** | `45,46` |
+
+#### c) Nhận xét kỹ thuật và phát hiện mới từ thí nghiệm `BoT-SORT`
+1. **`BoT-SORT GMC` (tắt ReID) đạt cân bằng tốt nhất trên cả hai bối cảnh:** So với baseline V1, `ID switch` giảm **`54%`** trên `clip03` (`13 → 6`) và giảm **`67%`** trên `clip05` (`15 → 5`); `F1` tăng từ **`89,20% → 93,51%`** (`clip03`) và **`53,41% → 67,17%`** (`clip05`); số đoạn FN phải vẽ bù giảm rõ rệt (`28 → 10` và `45 → 34`). Nhờ **GMC bù chuyển động camera** ở 5 FPS, các box dự đoán bám kịp xe nhỏ di chuyển trên cầu vượt (`clip05`), cứu được nhiều detection độ tự tin thấp ở vòng ghép 2 nên Recall nhảy vọt từ `43,89%` (V1) và `54,11%` (V2 ByteTrack) lên **`77,31%`**, trong khi thời gian máy chạy vẫn tương đương ByteTrack (`47–57s / 100 frame`).
+2. **Hạn chế của `BoT-SORT ReID (auto)` trên BDD100K:** Dù Recall nhích thêm nhẹ (`98,00%` và `81,30%`), bật ReID làm FP tăng mạnh kéo tụt Precision/F1 và khiến `ID switch` tăng ngược lại (`6 → 7` trên `clip03`, `5 → 8` trên `clip05`) do cảnh phố đêm tối/chói đèn và xe ở xa kích thước nhỏ khiến đặc trưng ngoại hình kém tin cậy.
+3. **Phát hiện khe hở mới của bộ lọc nắp ca-pô ở `imgsz=960`:** Kiểm tra trực tiếp `runs/botsort-exp/clip05_botsort_gmc/tracking.csv` cho thấy trên `clip03` sạch 100% (`0` box nắp ca-pô), nhưng trên `clip05` vẫn lọt **3 track nắp ca-pô (`58` box: `track_id=23, 153, 220`)**. Nguyên nhân là từ detector `YOLO26m` (pretrained COCO không loại trừ ego-vehicle): ở `imgsz=960`, box nắp ca-pô hẹp hơn (`72%–78%` chiều rộng ảnh, dù vẫn bẹp sát đáy `y1 ≈ 615–620 px ≈ 85% H`, `y2 = 720 px`), nên lọt qua ngưỡng cứng `min_width_ratio = 0.80` của `is_ego_hood_box`.
+4. **Gói `source.zip` kiểm chứng trực quan trên Extension CVAT:** Đã đóng sẵn 4 gói thử nghiệm trong `runs/botsort-exp/` (`clip03-botsort-gmc-source.zip`, `clip03-botsort-reid-source.zip`, `clip05-botsort-gmc-source.zip`, `clip05-botsort-reid-source.zip`) cùng bộ 5 gói 500 frames trong `runs/prelabel-5clips-bundles/` để kiểm tra trực quan bằng mắt trên CVAT local.
+
 ---
 
 ## 7. Giới hạn Thực nghiệm và Hướng Cải thiện
 
 ### 7.1. Giới hạn của đợt thử nghiệm
 - **Quy mô nhỏ:** Benchmark V1 thực hiện trên 2 clip 100 frame (`clip05` dễ, `clip03` khó) và chỉ trên lớp `car`; kết quả phản ánh thử nghiệm quy mô nhỏ của nhóm, chưa suy rộng cho toàn bộ bộ dữ liệu BDD100K MOT hay mọi loại đối tượng.
-- **Tách bạch phiên bản V1 và V2:** Cấu hình V2 (`imgsz=960`, `--filter-ego-hood`, `configs/bytetrack-v2-m960.yaml`) mới được kiểm chứng định tính qua video trước–sau và số liệu thống kê track trên `clip01`/`clip04`, chưa có bảng đo tiết kiệm thời gian & QC độc lập so với gán tay.
+- **Tách bạch phiên bản V1, V2 và thí nghiệm hậu kiểm BoT-SORT:** Cấu hình V2 (`imgsz=960`, `--filter-ego-hood`, `configs/bytetrack-v2-m960.yaml`) mới đo thống kê trên `clip01`/`clip04`, còn thử nghiệm `BoT-SORT` ở Mục 6.5 là đối chiếu hậu kiểm bằng script trên bản QC đã có sẵn; cả hai chưa có đợt đo tiết kiệm thời gian lao động người thật + QC độc lập mới so với gán tay nên không gộp vào bảng benchmark V1.
 - **Điều phối annotator trên `clip03`:** Trên `clip05`, hai nhánh do hai thành viên độc lập thực hiện (Văn làm Manual, Đức làm AI-assisted). Trên `clip03`, do điều phối tiến độ giai đoạn nước rút, cùng một annotator (Đức) thực hiện nhánh AI-assisted cách nhánh Manual hơn 10 giờ nên có thể tồn tại hiệu ứng quen cảnh nhẹ; tuy nhiên cả bốn bản cuối đều được Giang QC độc lập theo cùng `Guideline v0.3`.
 - **Phần mềm mở rộng đã hoàn thiện (`web/`, `extension/`, `supabase/`):** Ngoài phạm vi lõi N1-02A, nhóm đã xây dựng hoàn chỉnh Web giao việc & QC (kết nối Supabase, Auto-QC trên trình duyệt) và Chrome/Edge Extension tích hợp trực tiếp CVAT local (`docs/WEB.md`, `docs/EXTENSION.md`, 9/9 Python unit test pass) sẵn sàng trình diễn mở rộng.
 
 ### 7.2. Hướng cải thiện đề xuất sau sprint
-1. **Đánh giá thực tế cấu hình V2 bởi annotator/QC:** Thành viên kiểm thử `clip01_prelabel_v2_m960.zip` và `clip04_prelabel_v2_m960.zip` trên CVAT để xác nhận mức giảm thao tác sửa trước khi chốt thay thế V1 ở vòng sau.
+1. **Đánh giá thực tế ứng viên V2 / `BoT-SORT GMC` bởi annotator/QC:** Thành viên kiểm thử các gói V2 (`clip01`, `clip04`) và ứng viên `BoT-SORT GMC` (`with_reid: False`, `gmc_method: sparseOptFlow`) trên CVAT, đồng thời cập nhật nhánh lọc phụ cho box nắp ca-pô dẹt sát đáy ảnh (`width ≥ 65% W`, `y1 ≥ 80% H`, `y2 ≥ 95% H`) sau khi kiểm chứng không lọc nhầm xe thật trước khi chốt thay thế V1 ở vòng sau.
 2. **Mở rộng đa lớp & fine-tune có điều kiện:** Chỉ fine-tune `YOLO26m` nếu sau khi nâng lên V2 (`imgsz=960`) vẫn còn sót nhiều xe tầm trung/cảnh đêm và nhóm chuẩn bị được tập train/val BDD100K riêng có nhãn gốc đã QC (không dùng tập benchmark). Khi mở rộng sang `truck`, `bus`, `motor`, `traffic_light`, `traffic_sign`, cần tách rõ quy tắc gom nhóm `car/truck` (như xe bán tải).
 3. **Tự động hóa giao/nhận việc (phần mở rộng đang tạm dừng `S01–S05b`):** Nối luồng web giao việc + import trực tiếp vào CVAT local để giảm thao tác tải/nhập file thủ công.
