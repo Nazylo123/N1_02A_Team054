@@ -14,7 +14,8 @@ Xem hướng dẫn thao tác từng người tại [HUONG_DAN_48H_TUNG_THANH_VIE
 | **Nguyễn Văn Hoà** | Kỹ thuật & Prelabel | `requirements.txt`; 2 file XML prelabel (`clip05`, `clip03`) + thời gian máy chạy (giây); hỗ trợ xử lý lỗi import; đóng gói sạch repo `main`. |
 | **Bùi Lê Đình Văn** | Annotator chính (CVAT) | Đóng C03 (re-import Job 28); tạo 4 task CVAT; hoàn thành **`clip05` Manual** và **`clip03` AI-assisted** (kèm thời gian thao tác & file XML). |
 | **Cù Việt Đức** | Leader + Annotator đổi vai | Chốt kế hoạch & đồng bộ repo; hoàn thành **`clip05` AI-assisted** và **`clip03` Manual** (đổi vai với Văn); duyệt báo cáo/slide; quay video demo 2–3 phút & nộp bài. |
-| **Nguyễn Hán Trường Giang** | QC độc lập & Log | Xác nhận C03 cùng Văn; **QC độc lập cả 4 bản** theo `Guideline v0.3`; ghi lỗi & điền bảng `reports/N1-02A_Bang_Log_Benchmark_Team054.xlsx`; chụp 2–3 ảnh minh họa lỗi. |
+| **Nguyễn Hán Trường Giang** | QC độc lập | Xác nhận C03 cùng Văn; **QC độc lập cả 4 bản** theo `Guideline v0.3`; chụp 2–3 ảnh minh họa lỗi. |
+| **Lê Quang Tuân** | Tổng hợp số liệu & Báo cáo | Tổng hợp bảng benchmark `reports/N1-02A_Bang_Log_Benchmark_Team054.xlsx` và hoàn thiện báo cáo thực nghiệm. |
 
 ---
 
@@ -31,7 +32,7 @@ Xem hướng dẫn thao tác từng người tại [HUONG_DAN_48H_TUNG_THANH_VIE
 - [x] **B02 — Tạo 4 task CVAT (Văn + Đức):** Đã tạo đủ 4 task riêng cho `clip05` và `clip03` (lớp `car`).
 - [x] **B03 — Benchmark `clip05` (Văn + Đức → Giang QC):** Hoàn tất — Manual `245,90p` vs AI-assisted `139,77p` (**tiết kiệm `43,16%`**), đã lưu vào `annotations/reviewed/`.
 - [x] **B04 — Benchmark `clip03` (Đức → Giang QC):** Hoàn tất — Manual `141,16p` vs AI-assisted `120,40p` (**tiết kiệm `14,71%`**), đã lưu vào `annotations/reviewed/`.
-- [x] **B05 — Tổng hợp số liệu (Giang + Đức):** Đã chạy `src.eval_benchmark` trên cả 4 bản duyệt và hoàn thiện `reports/N1-02A_Bang_Log_Benchmark_Team054.xlsx` (**tổng tiết kiệm `32,78%`** trên 200 ảnh).
+- [x] **B05 — Tổng hợp số liệu & Báo cáo (Tuân + Đức):** Đã chạy `src.eval_benchmark` trên cả 4 bản duyệt và hoàn thiện `reports/N1-02A_Bang_Log_Benchmark_Team054.xlsx` (**tổng tiết kiệm `32,78%`** trên 200 ảnh).
 - [x] **C07 — Đóng gói, Báo cáo & Slide (10/12 · Cả nhóm):** Đã hoàn thiện `reports/BAO_CAO_THUC_NGHIEM_N1-02A_Team054.md`, `reports/SLIDE_VA_KICH_BAN_DEMO.md`, kiểm thử 9/9 unit test pass (chỉ còn quay video demo 2p30s & push nộp bài).
 
 ---

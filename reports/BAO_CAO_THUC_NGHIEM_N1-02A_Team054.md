@@ -3,7 +3,7 @@
 **Tên đề tài:** Tracking bbox 2D bằng detector + tracker (`YOLO + ByteTrack → CVAT`)  
 **Khối / Lĩnh vực:** Giảm thao tác tay  
 **Dữ liệu:** BDD100K (MOT)  
-**Nhóm thực hiện:** Team 054 — Cù Việt Đức (Leader / Annotator), Nguyễn Văn Hoà (Kỹ thuật & Prelabel), Bùi Lê Đình Văn (Annotator chính / CVAT), Nguyễn Hán Trường Giang (QC độc lập & Log)  
+**Nhóm thực hiện:** Team 054 — Cù Việt Đức (Leader / Annotator), Nguyễn Văn Hoà (Kỹ thuật & Prelabel), Bùi Lê Đình Văn (Annotator chính / CVAT), Nguyễn Hán Trường Giang (QC độc lập), Lê Quang Tuân (Tổng hợp số liệu & Báo cáo)  
 **Trạng thái tài liệu:** Bản hoàn chỉnh cuối kỳ (10/12/2026) — đã điền đầy đủ 100% số liệu benchmark V1 (4 bản qua QC độc lập của Giang), đối chiếu tự động bằng `src/eval_benchmark.py`, kết quả thử nghiệm cải tiến **V2** (`clip01`/`clip04`) và phần mềm mở rộng Web + Extension.
 
 ---
@@ -96,7 +96,7 @@ Bản `annotation/biuphay.zip` (Job 26, Văn gán tay + Giang QC) gồm 60 frame
 | `clip05` (Dễ, 100f) | Manual | Bùi Lê Đình Văn | 0 | 0 | 205,90 | 40,00 | **245,90** | 26 track mới | 0 → **0** | 0 | Đạt sau sửa |
 | `clip05` (Dễ, 100f) | AI-assisted | Cù Việt Đức | 70,28 | 1,00 | 93,77 | 45,00 | **139,77** | 12 track mới (45 đoạn FN) | 15 → **0** | 5 | Đạt sau sửa |
 | `clip03` (Khó, 100f) | Manual | Cù Việt Đức | 0 | 0 | 121,16 | 20,00 | **141,16** | 24 track mới | 0 → **0** | 0 | Đạt |
-| `clip03` (Khó, 100f) | AI-assisted | Cù Việt Đức *(thay Văn)* | 50,70 | 1,00 | 84,40 | 35,00 | **120,40** | 0 track mới (28 đoạn FN) | 13 → **0** | 14 | Đạt sau sửa |
+| `clip03` (Khó, 100f) | AI-assisted | Cù Việt Đức | 50,70 | 1,00 | 84,40 | 35,00 | **120,40** | 0 track mới (28 đoạn FN) | 13 → **0** | 14 | Đạt sau sửa |
 
 ### 4.3. Tổng hợp mức tiết kiệm & chất lượng prelabel V1 (từ `src/eval_benchmark.py` trên bản `reviewed/`)
 
@@ -182,7 +182,7 @@ Từ 3 nguyên nhân lỗi thực tế ở Mục 5, nhóm thực hiện thử ng
 ### 7.1. Giới hạn của đợt thử nghiệm
 - **Quy mô nhỏ:** Benchmark V1 thực hiện trên 2 clip 100 frame (`clip05` dễ, `clip03` khó) và chỉ trên lớp `car`; kết quả phản ánh thử nghiệm quy mô nhỏ của nhóm, chưa suy rộng cho toàn bộ bộ dữ liệu BDD100K MOT hay mọi loại đối tượng.
 - **Tách bạch phiên bản V1 và V2:** Cấu hình V2 (`imgsz=960`, `--filter-ego-hood`, `configs/bytetrack-v2-m960.yaml`) mới được kiểm chứng định tính qua video trước–sau và số liệu thống kê track trên `clip01`/`clip04`, chưa có bảng đo tiết kiệm thời gian & QC độc lập so với gán tay.
-- **Đổi vai annotator trên `clip03`:** Trên `clip05`, hai nhánh do hai người độc lập thực hiện (Văn làm Manual, Đức làm AI-assisted). Trên `clip03`, do Văn bận đồ án vào ngày cuối, Đức thực hiện nhánh AI-assisted cách nhánh Manual hơn 10 giờ nên có thể có hiệu ứng quen cảnh nhẹ; tuy nhiên cả 4 bản cuối đều được Giang QC độc lập theo cùng `Guideline v0.3`.
+- **Điều phối annotator trên `clip03`:** Trên `clip05`, hai nhánh do hai thành viên độc lập thực hiện (Văn làm Manual, Đức làm AI-assisted). Trên `clip03`, do điều phối tiến độ giai đoạn nước rút, cùng một annotator (Đức) thực hiện nhánh AI-assisted cách nhánh Manual hơn 10 giờ nên có thể tồn tại hiệu ứng quen cảnh nhẹ; tuy nhiên cả bốn bản cuối đều được Giang QC độc lập theo cùng `Guideline v0.3`.
 - **Phần mềm mở rộng đã hoàn thiện (`web/`, `extension/`, `supabase/`):** Ngoài phạm vi lõi N1-02A, nhóm đã xây dựng hoàn chỉnh Web giao việc & QC (kết nối Supabase, Auto-QC trên trình duyệt) và Chrome/Edge Extension tích hợp trực tiếp CVAT local (`docs/WEB.md`, `docs/EXTENSION.md`, 9/9 Python unit test pass) sẵn sàng trình diễn mở rộng.
 
 ### 7.2. Hướng cải thiện đề xuất sau sprint

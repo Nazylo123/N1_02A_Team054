@@ -7,7 +7,7 @@
 ### Slide 1 — Trang bìa
 * **Đề tài:** N1-02A — Tracking bbox 2D bằng Detector + Tracker (`YOLO26m + ByteTrack → CVAT`)
 * **Dữ liệu:** BDD100K MOT 2020
-* **Nhóm A-054:** Cù Việt Đức (`2A202603042`, Lead) · Nguyễn Văn Hoà (`2A202603139`, Model/Pipeline) · Bùi Lê Đình Văn (`2A202603124`, CVAT) · Nguyễn Hán Trường Giang (`2A202603112`, QC độc lập) · Lê Quang Tuân (`2A202603052`, Hỗ trợ).
+* **Nhóm A-054:** Cù Việt Đức (`2A202603042`, Lead) · Nguyễn Văn Hoà (`2A202603139`, Model/Pipeline) · Bùi Lê Đình Văn (`2A202603124`, CVAT) · Nguyễn Hán Trường Giang (`2A202603112`, QC độc lập) · Lê Quang Tuân (`2A202603052`, Tổng hợp số liệu & Báo cáo).
 
 ### Slide 2 — Bài toán & Mục tiêu
 * Gán nhãn tracking 2D thủ công tốn rất nhiều công sức (pilot 60 ảnh đã mất `3h14p45s`).
@@ -60,7 +60,7 @@ Từ 3 lỗi gốc rễ ở Slide 7, nhóm thử nghiệm từng biến riêng l
 
 ### Slide 10 — Kết luận, Giới hạn & Hướng phát triển
 * **Kết luận:** Luồng `YOLO26m + ByteTrack → CVAT` đạt mức tiết kiệm thực tế **`32,78%` tổng thời gian lao động** và giảm **`76%` số track phải vẽ mới** trên 200 ảnh benchmark, giữ `0` ID switch sau QC.
-* **Giới hạn:** Thử nghiệm mẫu nhỏ (2 clip × 100 ảnh, lớp `car`); trên `clip03` do nhân lực ngày cuối, Đức làm nhánh AI cách nhánh Manual >10 giờ (nhưng cả 4 bản đều qua Giang QC độc lập); V2 mới kiểm chứng định tính trên tập phát triển.
+* **Giới hạn:** Thử nghiệm mẫu nhỏ (2 clip × 100 ảnh, lớp `car`); trên `clip03` do điều phối tiến độ giai đoạn nước rút, cùng một annotator thực hiện hai nhánh cách nhau hơn 10 giờ (cả 4 bản cuối đều qua Giang QC độc lập); V2 mới kiểm chứng định tính trên tập phát triển.
 * **Hướng tiếp theo:** Đo benchmark chính thức cho V2 (`m960`), mở rộng đa lớp, và triển khai chính thức Web + Extension cho cả nhóm.
 
 ---
