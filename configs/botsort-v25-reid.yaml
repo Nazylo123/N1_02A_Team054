@@ -1,0 +1,13 @@
+# Candidate V2.5 BoT-SORT config with appearance ReID + camera motion compensation (GMC) for 5 FPS BDD100K MOT.
+tracker_type: botsort
+track_high_thresh: 0.20
+track_low_thresh: 0.05
+new_track_thresh: 0.25
+track_buffer: 60
+match_thresh: 0.90
+fuse_score: true
+gmc_method: sparseOptFlow
+proximity_thresh: 0.5
+appearance_thresh: 0.25
+with_reid: true
+model: auto

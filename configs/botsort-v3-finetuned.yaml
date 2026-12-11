@@ -1,0 +1,14 @@
+# Clean V3 BoT-SORT config for fine-tuned YOLO26m (BDD100K car-only) at 5 FPS.
+# Uses cleaner confidence thresholds to eliminate background false positives while keeping ReID + GMC.
+tracker_type: botsort
+track_high_thresh: 0.30
+track_low_thresh: 0.15
+new_track_thresh: 0.35
+track_buffer: 45
+match_thresh: 0.85
+fuse_score: true
+gmc_method: sparseOptFlow
+proximity_thresh: 0.5
+appearance_thresh: 0.25
+with_reid: true
+model: auto

@@ -55,9 +55,15 @@ def is_ego_hood_box(x1, y1, x2, y2, width, height,
     cx2 = max(0.0, min(float(width), float(x2)))
     cy2 = max(0.0, min(float(height), float(y2)))
     bw = cx2 - cx1
-    if bw <= 0 or cy2 <= cy1:
+    bh = cy2 - cy1
+    if bw <= 0 or bh <= 0:
         return False
-    return (bw / width >= min_width_ratio) and (cy1 / height >= min_y1_ratio) and (cy2 / height >= min_y2_ratio)
+    if (bw / width >= min_width_ratio) and (cy1 / height >= min_y1_ratio) and (cy2 / height >= min_y2_ratio):
+        return True
+    # Wide dashboard/hood artifact anchored at the very bottom edge (e.g. clip05 927x101 or clip03 850x200)
+    if (bw / width >= 0.50) and (bw / bh >= 3.2) and (cy1 / height >= 0.65) and (cy2 / height >= 0.95):
+        return True
+    return False
 
 
 def run(args):

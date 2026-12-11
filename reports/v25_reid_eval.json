@@ -1,0 +1,722 @@
+[
+  {
+    "clip": "clip05",
+    "stitch": 0,
+    "ref": "ai_reviewed",
+    "emitted_tracks": 35,
+    "ref_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip05_ai_reviewed.zip",
+    "pred_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\runs\\v25-reid\\clip05_V25_m960_botsort_reid\\clip05_V25_reid_stitch0.xml",
+    "label": "car",
+    "iou_threshold": 0.5,
+    "frames_evaluated": 100,
+    "ref_tracks": 34,
+    "pred_tracks": 35,
+    "tp": 325,
+    "fp": 211,
+    "fn": 76,
+    "precision": 0.6063,
+    "recall": 0.8105,
+    "f1": 0.6937,
+    "mean_iou": 0.8147,
+    "id_switches": 9,
+    "track_breaks": 8,
+    "missed_ref_tracks": 5,
+    "missed_ref_track_ids": [
+      14,
+      15,
+      19,
+      20,
+      21
+    ],
+    "fn_segments_proxy_redraws": 31,
+    "id_switch_events": [
+      {
+        "frame": 10,
+        "ref_track_id": 1,
+        "prev_pred_id": 1,
+        "new_pred_id": 2,
+        "after_gap": false
+      },
+      {
+        "frame": 10,
+        "ref_track_id": 2,
+        "prev_pred_id": 2,
+        "new_pred_id": 1,
+        "after_gap": true
+      },
+      {
+        "frame": 70,
+        "ref_track_id": 33,
+        "prev_pred_id": 9,
+        "new_pred_id": 18,
+        "after_gap": false
+      },
+      {
+        "frame": 76,
+        "ref_track_id": 10,
+        "prev_pred_id": 27,
+        "new_pred_id": 19,
+        "after_gap": false
+      },
+      {
+        "frame": 77,
+        "ref_track_id": 11,
+        "prev_pred_id": 23,
+        "new_pred_id": 27,
+        "after_gap": false
+      },
+      {
+        "frame": 78,
+        "ref_track_id": 12,
+        "prev_pred_id": 24,
+        "new_pred_id": 23,
+        "after_gap": false
+      },
+      {
+        "frame": 83,
+        "ref_track_id": 12,
+        "prev_pred_id": 23,
+        "new_pred_id": 27,
+        "after_gap": false
+      },
+      {
+        "frame": 85,
+        "ref_track_id": 13,
+        "prev_pred_id": 24,
+        "new_pred_id": 23,
+        "after_gap": false
+      },
+      {
+        "frame": 86,
+        "ref_track_id": 31,
+        "prev_pred_id": 34,
+        "new_pred_id": 32,
+        "after_gap": true
+      }
+    ]
+  },
+  {
+    "clip": "clip05",
+    "stitch": 0,
+    "ref": "manual_reviewed",
+    "emitted_tracks": 35,
+    "ref_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip05_manual_reviewed.zip",
+    "pred_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\runs\\v25-reid\\clip05_V25_m960_botsort_reid\\clip05_V25_reid_stitch0.xml",
+    "label": "car",
+    "iou_threshold": 0.5,
+    "frames_evaluated": 100,
+    "ref_tracks": 26,
+    "pred_tracks": 35,
+    "tp": 378,
+    "fp": 158,
+    "fn": 190,
+    "precision": 0.7052,
+    "recall": 0.6655,
+    "f1": 0.6848,
+    "mean_iou": 0.8052,
+    "id_switches": 14,
+    "track_breaks": 18,
+    "missed_ref_tracks": 4,
+    "missed_ref_track_ids": [
+      6,
+      7,
+      8,
+      11
+    ],
+    "fn_segments_proxy_redraws": 39,
+    "id_switch_events": [
+      {
+        "frame": 10,
+        "ref_track_id": 1,
+        "prev_pred_id": 1,
+        "new_pred_id": 2,
+        "after_gap": false
+      },
+      {
+        "frame": 10,
+        "ref_track_id": 2,
+        "prev_pred_id": 2,
+        "new_pred_id": 1,
+        "after_gap": true
+      },
+      {
+        "frame": 57,
+        "ref_track_id": 16,
+        "prev_pred_id": 12,
+        "new_pred_id": 14,
+        "after_gap": true
+      },
+      {
+        "frame": 63,
+        "ref_track_id": 9,
+        "prev_pred_id": 7,
+        "new_pred_id": 22,
+        "after_gap": true
+      },
+      {
+        "frame": 70,
+        "ref_track_id": 17,
+        "prev_pred_id": 9,
+        "new_pred_id": 18,
+        "after_gap": false
+      },
+      {
+        "frame": 76,
+        "ref_track_id": 15,
+        "prev_pred_id": 27,
+        "new_pred_id": 19,
+        "after_gap": false
+      },
+      {
+        "frame": 76,
+        "ref_track_id": 20,
+        "prev_pred_id": 26,
+        "new_pred_id": 29,
+        "after_gap": true
+      },
+      {
+        "frame": 77,
+        "ref_track_id": 22,
+        "prev_pred_id": 23,
+        "new_pred_id": 27,
+        "after_gap": false
+      },
+      {
+        "frame": 77,
+        "ref_track_id": 20,
+        "prev_pred_id": 29,
+        "new_pred_id": 26,
+        "after_gap": false
+      },
+      {
+        "frame": 78,
+        "ref_track_id": 23,
+        "prev_pred_id": 24,
+        "new_pred_id": 23,
+        "after_gap": false
+      },
+      {
+        "frame": 83,
+        "ref_track_id": 23,
+        "prev_pred_id": 23,
+        "new_pred_id": 27,
+        "after_gap": false
+      },
+      {
+        "frame": 85,
+        "ref_track_id": 24,
+        "prev_pred_id": 24,
+        "new_pred_id": 23,
+        "after_gap": false
+      },
+      {
+        "frame": 86,
+        "ref_track_id": 18,
+        "prev_pred_id": 34,
+        "new_pred_id": 32,
+        "after_gap": true
+      },
+      {
+        "frame": 90,
+        "ref_track_id": 20,
+        "prev_pred_id": 26,
+        "new_pred_id": 20,
+        "after_gap": true
+      }
+    ]
+  },
+  {
+    "clip": "clip05",
+    "stitch": 10,
+    "ref": "ai_reviewed",
+    "emitted_tracks": 32,
+    "ref_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip05_ai_reviewed.zip",
+    "pred_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\runs\\v25-reid\\clip05_V25_m960_botsort_reid\\clip05_V25_reid_stitch10.xml",
+    "label": "car",
+    "iou_threshold": 0.5,
+    "frames_evaluated": 100,
+    "ref_tracks": 34,
+    "pred_tracks": 32,
+    "tp": 325,
+    "fp": 211,
+    "fn": 76,
+    "precision": 0.6063,
+    "recall": 0.8105,
+    "f1": 0.6937,
+    "mean_iou": 0.8147,
+    "id_switches": 9,
+    "track_breaks": 8,
+    "missed_ref_tracks": 5,
+    "missed_ref_track_ids": [
+      14,
+      15,
+      19,
+      20,
+      21
+    ],
+    "fn_segments_proxy_redraws": 31,
+    "id_switch_events": [
+      {
+        "frame": 10,
+        "ref_track_id": 1,
+        "prev_pred_id": 1,
+        "new_pred_id": 2,
+        "after_gap": false
+      },
+      {
+        "frame": 10,
+        "ref_track_id": 2,
+        "prev_pred_id": 2,
+        "new_pred_id": 1,
+        "after_gap": true
+      },
+      {
+        "frame": 70,
+        "ref_track_id": 33,
+        "prev_pred_id": 9,
+        "new_pred_id": 18,
+        "after_gap": false
+      },
+      {
+        "frame": 76,
+        "ref_track_id": 10,
+        "prev_pred_id": 27,
+        "new_pred_id": 19,
+        "after_gap": false
+      },
+      {
+        "frame": 77,
+        "ref_track_id": 11,
+        "prev_pred_id": 23,
+        "new_pred_id": 27,
+        "after_gap": false
+      },
+      {
+        "frame": 78,
+        "ref_track_id": 12,
+        "prev_pred_id": 24,
+        "new_pred_id": 23,
+        "after_gap": false
+      },
+      {
+        "frame": 83,
+        "ref_track_id": 12,
+        "prev_pred_id": 23,
+        "new_pred_id": 27,
+        "after_gap": false
+      },
+      {
+        "frame": 85,
+        "ref_track_id": 13,
+        "prev_pred_id": 24,
+        "new_pred_id": 23,
+        "after_gap": false
+      },
+      {
+        "frame": 86,
+        "ref_track_id": 31,
+        "prev_pred_id": 26,
+        "new_pred_id": 31,
+        "after_gap": true
+      }
+    ]
+  },
+  {
+    "clip": "clip05",
+    "stitch": 10,
+    "ref": "manual_reviewed",
+    "emitted_tracks": 32,
+    "ref_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip05_manual_reviewed.zip",
+    "pred_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\runs\\v25-reid\\clip05_V25_m960_botsort_reid\\clip05_V25_reid_stitch10.xml",
+    "label": "car",
+    "iou_threshold": 0.5,
+    "frames_evaluated": 100,
+    "ref_tracks": 26,
+    "pred_tracks": 32,
+    "tp": 378,
+    "fp": 158,
+    "fn": 190,
+    "precision": 0.7052,
+    "recall": 0.6655,
+    "f1": 0.6848,
+    "mean_iou": 0.8052,
+    "id_switches": 14,
+    "track_breaks": 18,
+    "missed_ref_tracks": 4,
+    "missed_ref_track_ids": [
+      6,
+      7,
+      8,
+      11
+    ],
+    "fn_segments_proxy_redraws": 39,
+    "id_switch_events": [
+      {
+        "frame": 10,
+        "ref_track_id": 1,
+        "prev_pred_id": 1,
+        "new_pred_id": 2,
+        "after_gap": false
+      },
+      {
+        "frame": 10,
+        "ref_track_id": 2,
+        "prev_pred_id": 2,
+        "new_pred_id": 1,
+        "after_gap": true
+      },
+      {
+        "frame": 57,
+        "ref_track_id": 16,
+        "prev_pred_id": 12,
+        "new_pred_id": 14,
+        "after_gap": true
+      },
+      {
+        "frame": 63,
+        "ref_track_id": 9,
+        "prev_pred_id": 7,
+        "new_pred_id": 22,
+        "after_gap": true
+      },
+      {
+        "frame": 70,
+        "ref_track_id": 17,
+        "prev_pred_id": 9,
+        "new_pred_id": 18,
+        "after_gap": false
+      },
+      {
+        "frame": 76,
+        "ref_track_id": 15,
+        "prev_pred_id": 27,
+        "new_pred_id": 19,
+        "after_gap": false
+      },
+      {
+        "frame": 76,
+        "ref_track_id": 20,
+        "prev_pred_id": 26,
+        "new_pred_id": 29,
+        "after_gap": true
+      },
+      {
+        "frame": 77,
+        "ref_track_id": 22,
+        "prev_pred_id": 23,
+        "new_pred_id": 27,
+        "after_gap": false
+      },
+      {
+        "frame": 77,
+        "ref_track_id": 20,
+        "prev_pred_id": 29,
+        "new_pred_id": 26,
+        "after_gap": false
+      },
+      {
+        "frame": 78,
+        "ref_track_id": 23,
+        "prev_pred_id": 24,
+        "new_pred_id": 23,
+        "after_gap": false
+      },
+      {
+        "frame": 83,
+        "ref_track_id": 23,
+        "prev_pred_id": 23,
+        "new_pred_id": 27,
+        "after_gap": false
+      },
+      {
+        "frame": 85,
+        "ref_track_id": 24,
+        "prev_pred_id": 24,
+        "new_pred_id": 23,
+        "after_gap": false
+      },
+      {
+        "frame": 86,
+        "ref_track_id": 18,
+        "prev_pred_id": 26,
+        "new_pred_id": 31,
+        "after_gap": true
+      },
+      {
+        "frame": 90,
+        "ref_track_id": 20,
+        "prev_pred_id": 26,
+        "new_pred_id": 20,
+        "after_gap": true
+      }
+    ]
+  },
+  {
+    "clip": "clip03",
+    "stitch": 0,
+    "ref": "ai_reviewed",
+    "emitted_tracks": 33,
+    "ref_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip03_ai_reviewed.zip",
+    "pred_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\runs\\v25-reid\\clip03_V25_m960_botsort_reid\\clip03_V25_reid_stitch0.xml",
+    "label": "car",
+    "iou_threshold": 0.5,
+    "frames_evaluated": 100,
+    "ref_tracks": 19,
+    "pred_tracks": 33,
+    "tp": 588,
+    "fp": 80,
+    "fn": 13,
+    "precision": 0.8802,
+    "recall": 0.9784,
+    "f1": 0.9267,
+    "mean_iou": 0.8959,
+    "id_switches": 7,
+    "track_breaks": 5,
+    "missed_ref_tracks": 0,
+    "missed_ref_track_ids": [],
+    "fn_segments_proxy_redraws": 9,
+    "id_switch_events": [
+      {
+        "frame": 22,
+        "ref_track_id": 6,
+        "prev_pred_id": 7,
+        "new_pred_id": 12,
+        "after_gap": true
+      },
+      {
+        "frame": 44,
+        "ref_track_id": 8,
+        "prev_pred_id": 8,
+        "new_pred_id": 20,
+        "after_gap": false
+      },
+      {
+        "frame": 53,
+        "ref_track_id": 10,
+        "prev_pred_id": 18,
+        "new_pred_id": 15,
+        "after_gap": false
+      },
+      {
+        "frame": 58,
+        "ref_track_id": 12,
+        "prev_pred_id": 15,
+        "new_pred_id": 23,
+        "after_gap": true
+      },
+      {
+        "frame": 68,
+        "ref_track_id": 9,
+        "prev_pred_id": 10,
+        "new_pred_id": 26,
+        "after_gap": true
+      },
+      {
+        "frame": 91,
+        "ref_track_id": 15,
+        "prev_pred_id": 25,
+        "new_pred_id": 29,
+        "after_gap": true
+      },
+      {
+        "frame": 96,
+        "ref_track_id": 16,
+        "prev_pred_id": 15,
+        "new_pred_id": 30,
+        "after_gap": false
+      }
+    ]
+  },
+  {
+    "clip": "clip03",
+    "stitch": 0,
+    "ref": "manual_reviewed",
+    "emitted_tracks": 33,
+    "ref_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip03_manual_reviewed.zip",
+    "pred_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\runs\\v25-reid\\clip03_V25_m960_botsort_reid\\clip03_V25_reid_stitch0.xml",
+    "label": "car",
+    "iou_threshold": 0.5,
+    "frames_evaluated": 100,
+    "ref_tracks": 24,
+    "pred_tracks": 33,
+    "tp": 603,
+    "fp": 65,
+    "fn": 46,
+    "precision": 0.9027,
+    "recall": 0.9291,
+    "f1": 0.9157,
+    "mean_iou": 0.8756,
+    "id_switches": 7,
+    "track_breaks": 8,
+    "missed_ref_tracks": 2,
+    "missed_ref_track_ids": [
+      4,
+      6
+    ],
+    "fn_segments_proxy_redraws": 27,
+    "id_switch_events": [
+      {
+        "frame": 22,
+        "ref_track_id": 8,
+        "prev_pred_id": 7,
+        "new_pred_id": 12,
+        "after_gap": true
+      },
+      {
+        "frame": 44,
+        "ref_track_id": 12,
+        "prev_pred_id": 8,
+        "new_pred_id": 20,
+        "after_gap": false
+      },
+      {
+        "frame": 53,
+        "ref_track_id": 19,
+        "prev_pred_id": 18,
+        "new_pred_id": 15,
+        "after_gap": false
+      },
+      {
+        "frame": 58,
+        "ref_track_id": 17,
+        "prev_pred_id": 15,
+        "new_pred_id": 23,
+        "after_gap": true
+      },
+      {
+        "frame": 68,
+        "ref_track_id": 14,
+        "prev_pred_id": 10,
+        "new_pred_id": 26,
+        "after_gap": true
+      },
+      {
+        "frame": 91,
+        "ref_track_id": 23,
+        "prev_pred_id": 25,
+        "new_pred_id": 29,
+        "after_gap": true
+      },
+      {
+        "frame": 96,
+        "ref_track_id": 20,
+        "prev_pred_id": 15,
+        "new_pred_id": 30,
+        "after_gap": false
+      }
+    ]
+  },
+  {
+    "clip": "clip03",
+    "stitch": 10,
+    "ref": "ai_reviewed",
+    "emitted_tracks": 23,
+    "ref_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip03_ai_reviewed.zip",
+    "pred_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\runs\\v25-reid\\clip03_V25_m960_botsort_reid\\clip03_V25_reid_stitch10.xml",
+    "label": "car",
+    "iou_threshold": 0.5,
+    "frames_evaluated": 100,
+    "ref_tracks": 19,
+    "pred_tracks": 23,
+    "tp": 588,
+    "fp": 80,
+    "fn": 13,
+    "precision": 0.8802,
+    "recall": 0.9784,
+    "f1": 0.9267,
+    "mean_iou": 0.8959,
+    "id_switches": 4,
+    "track_breaks": 5,
+    "missed_ref_tracks": 0,
+    "missed_ref_track_ids": [],
+    "fn_segments_proxy_redraws": 9,
+    "id_switch_events": [
+      {
+        "frame": 53,
+        "ref_track_id": 10,
+        "prev_pred_id": 9,
+        "new_pred_id": 13,
+        "after_gap": false
+      },
+      {
+        "frame": 58,
+        "ref_track_id": 12,
+        "prev_pred_id": 13,
+        "new_pred_id": 9,
+        "after_gap": true
+      },
+      {
+        "frame": 68,
+        "ref_track_id": 9,
+        "prev_pred_id": 9,
+        "new_pred_id": 18,
+        "after_gap": true
+      },
+      {
+        "frame": 96,
+        "ref_track_id": 16,
+        "prev_pred_id": 13,
+        "new_pred_id": 20,
+        "after_gap": false
+      }
+    ]
+  },
+  {
+    "clip": "clip03",
+    "stitch": 10,
+    "ref": "manual_reviewed",
+    "emitted_tracks": 23,
+    "ref_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\annotations\\reviewed\\clip03_manual_reviewed.zip",
+    "pred_file": "d:\\K5-L2-CUVIETDUC-2A202603042\\N1_02A_Team054\\runs\\v25-reid\\clip03_V25_m960_botsort_reid\\clip03_V25_reid_stitch10.xml",
+    "label": "car",
+    "iou_threshold": 0.5,
+    "frames_evaluated": 100,
+    "ref_tracks": 24,
+    "pred_tracks": 23,
+    "tp": 603,
+    "fp": 65,
+    "fn": 46,
+    "precision": 0.9027,
+    "recall": 0.9291,
+    "f1": 0.9157,
+    "mean_iou": 0.8756,
+    "id_switches": 4,
+    "track_breaks": 8,
+    "missed_ref_tracks": 2,
+    "missed_ref_track_ids": [
+      4,
+      6
+    ],
+    "fn_segments_proxy_redraws": 27,
+    "id_switch_events": [
+      {
+        "frame": 53,
+        "ref_track_id": 19,
+        "prev_pred_id": 9,
+        "new_pred_id": 13,
+        "after_gap": false
+      },
+      {
+        "frame": 58,
+        "ref_track_id": 17,
+        "prev_pred_id": 13,
+        "new_pred_id": 9,
+        "after_gap": true
+      },
+      {
+        "frame": 68,
+        "ref_track_id": 14,
+        "prev_pred_id": 9,
+        "new_pred_id": 18,
+        "after_gap": true
+      },
+      {
+        "frame": 96,
+        "ref_track_id": 20,
+        "prev_pred_id": 13,
+        "new_pred_id": 20,
+        "after_gap": false
+      }
+    ]
+  }
+]
