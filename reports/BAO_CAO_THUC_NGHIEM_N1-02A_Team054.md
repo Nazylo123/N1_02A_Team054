@@ -4,7 +4,7 @@
 **Khối / Lĩnh vực:** Giảm thao tác tay  
 **Dữ liệu:** BDD100K (MOT)  
 **Nhóm thực hiện:** Team 054 — Cù Việt Đức (Leader / Annotator), Nguyễn Văn Hoà (Kỹ thuật & Prelabel), Bùi Lê Đình Văn (Annotator chính / CVAT), Nguyễn Hán Trường Giang (QC độc lập), Lê Quang Tuân (Tổng hợp số liệu & Báo cáo)  
-**Trạng thái tài liệu:** Bản hoàn chỉnh cuối kỳ (10/12/2026) — đã điền đầy đủ 100% số liệu benchmark V1 (4 bản qua QC độc lập của Giang), đối chiếu tự động bằng `src/eval_benchmark.py`, kết quả thử nghiệm cải tiến **V2** (`clip01`/`clip04`) và phần mềm mở rộng Web + Extension.
+**Trạng thái tài liệu:** Bản hoàn chỉnh cuối kỳ (11/12/2026) — đã điền đầy đủ 100% số liệu benchmark V1 (4 bản qua QC độc lập của Giang), đối chiếu tự động bằng `src/eval_benchmark.py`, chuỗi cải tiến định lượng **V2 → V3 (Fine-tuned BDD100K) → V4 (BoxMOT + OSNet ReID)** và phần mềm mở rộng Web + Extension.
 
 ---
 
@@ -174,6 +174,29 @@ Từ 3 nguyên nhân lỗi thực tế ở Mục 5, nhóm thực hiện thử ng
 |---|---|---:|---:|---:|---:|---:|---|
 | `clip01` | `b1c66a42-6f7d68ca` | 100 | 55 | 1015 | 126 | **56,938** | `annotations/prelabel/clip01_prelabel_v2_m960.{xml,zip}` |
 | `clip04` | `b1cd1e94-549d0bfe` | 100 | 22 | 395 | 29 | **44,222** | `annotations/prelabel/clip04_prelabel_v2_m960.{xml,zip}` |
+
+### 6.5. Mở rộng tối ưu độ chính xác: V2.5 (BoT-SORT) → V3 (Fine-tune BDD100K) → V4 (BoxMOT + OSNet ReID)
+
+Để xử lý triệt để các lỗi còn tồn tại ở V1/V2 (nhận nhầm xe xích lô ở `clip03`, khung nắp ca-pô lọt khe, rác nền bốt bảo vệ `15×11 px` ở `clip05` và đổi ID sau che khuất), nhóm thực hiện thêm 2 vòng nâng cấp có kiểm chứng định lượng trên cùng 200 ảnh duyệt (`clip05` & `clip03`, tuyệt đối không đưa vào tập train):
+
+1. **V3 — Fine-tune `YOLO26m` trên tập train gốc BDD100K (`tools/finetune_yolo26m_bdd100k_car.ipynb`):**
+   - Dữ liệu train tách biệt 100%: **1.500 ảnh `train` + 300 ảnh `val`** từ `dronefreak/BDD100K` (chỉ lớp `car`), huấn luyện 20 epoch ở `imgsz=960` trên Google Colab T4 (`yolo26m_bdd100k_car_best.pt`).
+   - Kết quả trực quan trên CVAT: **tự loại bỏ 100% khung nắp ca-pô** ngay từ detector (`0` box cần lọc), **xóa hoàn toàn lỗi nhận nhầm xe xích lô** ở `clip03` và giữ nguyên `CAR 1` xuyên suốt 100 ảnh `clip05`.
+2. **V4 — Thay thế ByteTrack bằng BoxMOT SOTA (`DeepOcSort` & `BoostTrack`) + mạng ReID chuyên biệt `OSNet` (`tools/run_boxmot_v4.py`):**
+   - Kết hợp `yolo26m_bdd100k_car_best.pt` (`imgsz=960`) + lọc nhiễu siêu nhỏ `min_area ≥ 220 px²` (xóa sạch ca nhầm bốt bảo vệ `15,5×11,1 px` ở frame 54 `clip05`) + `osnet_x0_25_msmt17.pt` + bù chuyển động camera (CMC).
+
+| Clip & Bản đối chiếu | Thế hệ / Cấu hình | Track | Precision | Recall | **F1** | **Mean IoU** | **ID switch** |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`clip05`** *(vs `ai_reviewed`)* | V1 Baseline (`m640` + ByteTrack) | 22 | 68,2% | 43,9% | 53,4% | 83,2% | **15** |
+| | V2.5 (`m960` pretrained + BoT-SORT ReID) | 32 | 60,6% | **81,0%** | 69,4% | 81,5% | 9 |
+| | V3 (`Fine-tuned` + BoT-SORT `auto`, `conf≥0,55`) | 30 | 78,6% | 66,8% | **72,2%** | 82,9% | 6 |
+| | **V4 (`Fine-tuned` + `DeepOcSort + OSNet`) ★** | **26** | **79,2%** | 64,6% | **71,2%** | **87,5%** | **4 (-73%)** |
+| **`clip03`** *(vs `ai_reviewed`)* | V1 Baseline (`m640` + ByteTrack) | 31 | 89,0% | 89,3% | 89,2% | 85,4% | **13** |
+| | V3 (`Fine-tuned` + BoT-SORT `auto`, `conf≥0,55`) | 28 | 92,5% | **92,2%** | 92,3% | 86,8% | **6** |
+| | **V4 (`Fine-tuned` + `DeepOcSort + OSNet`) ★** | **27** | **95,5%** | 91,3% | **93,4%** | **87,6%** | 10 |
+| | **V4 (`Fine-tuned` + `BoostTrack + OSNet`) ★** | **29** | **93,6%** | 90,5% | **92,0%** | 86,3% | **6 (-54%)** |
+
+*(So với `manual_reviewed`, `V4 DeepOcSort + OSNet` đạt Precision **`97,6%`** trên `clip03`, còn `V4 BoostTrack + OSNet` giữ **`6` ID switch**; chỉ còn một số ít ca che khuất dài 11–20 frame ở cảnh đêm cần annotator bấm 1 click `Merge tracks` trong CVAT. Toàn bộ file JSON lưu tại `reports/v2_accuracy_sweep.json`, `v25_reid_eval.json`, `v3_finetuned_eval.json`, `v4_boxmot_eval.json`.)*
 
 ---
 

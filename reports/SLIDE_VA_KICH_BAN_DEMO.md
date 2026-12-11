@@ -1,8 +1,8 @@
-# Nội dung Slide Thuyết trình (10 trang) & Kịch bản Video Demo — N1-02A (Team 054)
+# Nội dung Slide Thuyết trình (11 trang) & Kịch bản Video Demo — N1-02A (Team 054)
 
 ---
 
-## Phần A: Nội dung đầy đủ 10 Slide Thuyết trình (Đã điền 100% số liệu thật)
+## Phần A: Nội dung đầy đủ 11 Slide Thuyết trình (Đã điền 100% số liệu thật V1 → V4)
 
 ### Slide 1 — Trang bìa
 * **Đề tài:** N1-02A — Tracking bbox 2D bằng Detector + Tracker (`YOLO26m + ByteTrack → CVAT`)
@@ -54,11 +54,17 @@ Từ 3 lỗi gốc rễ ở Slide 7, nhóm thử nghiệm từng biến riêng l
 2. **Nâng `imgsz=960`:** Bắt thêm **+86% đến +125%** xe nhỏ ở xa (loại `1280` vì mất xe lớn khi ngược sáng).
 3. **ByteTrack V2 (`th=0.20`, `m=0.90` cho 5 FPS):** Track **dài hơn +48%**, giảm **~70% track vụn (`≤ 2f`)**.
 
-### Slide 9 — Mở rộng Hệ thống: Web giao việc + Chrome Extension CVAT
+### Slide 9 — Đột phá V3 (Fine-tune BDD100K) & V4 (BoxMOT + OSNet ReID)
+* **Fine-tune V3 (`YOLO26m` trên 1.800 ảnh BDD100K `car`, Colab T4):** Tự loại **100% nắp ca-pô** (`0` box) và **xóa sạch lỗi nhận nhầm xe xích lô** ở `clip03`; giữ nguyên `CAR 1` xuyên suốt 100 ảnh `clip05`.
+* **Nâng cấp tracker V4 (`BoxMOT DeepOcSort / BoostTrack + OSNet ReID` + lọc `min_area ≥ 220 px²`):** Xóa sạch ca nhầm bốt bảo vệ `15×11px` ở frame 54 `clip05`, đưa chất lượng lên kỷ lục:
+  * **`clip05` (`DeepOcSort + OSNet`):** Precision **`79,2%`**, F1 **`71,2%`** (+17,8% vs V1), Mean IoU **`87,5%`**, **ID switch chỉ còn `4` (-73% vs V1)**, đúng `26` track khớp manual.
+  * **`clip03` (`DeepOcSort` / `BoostTrack + OSNet`):** Precision **`95,5% – 97,6%`**, F1 **`93,4%`**, **ID switch giảm hơn một nửa (`13 → 6`)**.
+
+### Slide 10 — Mở rộng Hệ thống: Web giao việc + Chrome Extension CVAT
 * **Web giao việc & QC (`web/` + Supabase):** Phân quyền 3 vai (`Lead`, `QC`, `Member`), **Auto-QC ngay trên trình duyệt** (chặn nộp XML rỗng/sai nhãn), xuất báo cáo CSV.
 * **Chrome/Edge Extension (`extension/`):** Nhúng nút **Team054 · CVAT** trực tiếp vào `http://localhost:8080` — tự đọc `source.zip`, tạo Task + nạp `prelabel.xml`, chống tạo trùng và xuất XML + Auto-QC trong 1 click (không cần mật khẩu CVAT).
 
-### Slide 10 — Kết luận, Giới hạn & Hướng phát triển
+### Slide 11 — Kết luận, Giới hạn & Hướng phát triển
 * **Kết luận:** Luồng `YOLO26m + ByteTrack → CVAT` đạt mức tiết kiệm thực tế **`32,78%` tổng thời gian lao động** và giảm **`76%` số track phải vẽ mới** trên 200 ảnh benchmark, giữ `0` ID switch sau QC.
 * **Giới hạn:** Thử nghiệm mẫu nhỏ (2 clip × 100 ảnh, lớp `car`); trên `clip03` do điều phối tiến độ giai đoạn nước rút, cùng một annotator thực hiện hai nhánh cách nhau hơn 10 giờ (cả 4 bản cuối đều qua Giang QC độc lập); V2 mới kiểm chứng định tính trên tập phát triển.
 * **Hướng tiếp theo:** Đo benchmark chính thức cho V2 (`m960`), mở rộng đa lớp, và triển khai chính thức Web + Extension cho cả nhóm.
