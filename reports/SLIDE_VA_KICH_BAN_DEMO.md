@@ -1,73 +1,85 @@
-# Nội dung Slide Thuyết trình (10 trang) & Kịch bản Video Demo — N1-02A (Team 054)
+# Nội dung Slide Thuyết trình (13 trang) & Khung Kịch bản Video Demo — N1-02A (Team 054)
+
+**File PowerPoint đồng bộ:** `reports/N1-02A_Team054_Presentation.pptx` (16:9, kèm 4 biểu đồ độ nét cao & speaker notes từng trang).
 
 ---
 
-## Phần A: Nội dung đầy đủ 10 Slide Thuyết trình (Đã điền 100% số liệu thật)
+## Phần A: Nội dung đầy đủ 13 Slide Thuyết trình (Đã cập nhật trọn bộ V1 → V2 → BoT-SORT → V3 Fine-tune + Web/Extension)
 
 ### Slide 1 — Trang bìa
-* **Đề tài:** N1-02A — Tracking bbox 2D bằng Detector + Tracker (`YOLO26m + ByteTrack → CVAT`)
-* **Dữ liệu:** BDD100K MOT 2020
-* **Nhóm A-054:** Cù Việt Đức (`2A202603042`, Lead) · Nguyễn Văn Hoà (`2A202603139`, Model/Pipeline) · Bùi Lê Đình Văn (`2A202603124`, CVAT) · Nguyễn Hán Trường Giang (`2A202603112`, QC độc lập) · Lê Quang Tuân (`2A202603052`, Tổng hợp số liệu & Báo cáo).
+- **Đề tài:** N1-02A — Tracking Bbox 2D bằng Detector + Tracker → CVAT (`BDD100K MOT 2020`)
+- **3 điểm nhấn:** `-32,78%` thời gian lao động (V1 qua QC độc lập) · `F1 72,28%` trên `clip05` ở V3 Fine-tune (`0` box nắp ca-pô khi tắt bộ lọc) · Hệ thống vận hành End-to-End (Web Live + Extension CVAT).
+- **Nhóm A-054:** Cù Việt Đức (`2A202603042`, Leader / Annotator) · Nguyễn Văn Hoà (`2A202603139`, Model / Pipeline) · Bùi Lê Đình Văn (`2A202603124`, CVAT) · Nguyễn Hán Trường Giang (`2A202603112`, QC độc lập) · Lê Quang Tuân (`2A202603052`, Tổng hợp số liệu & Báo cáo).
 
-### Slide 2 — Bài toán & Mục tiêu
-* Gán nhãn tracking 2D thủ công tốn rất nhiều công sức (pilot 60 ảnh đã mất `3h14p45s`).
-* **Mục tiêu:** Xây dựng luồng **AI-assisted Labeling** (máy tạo sẵn track → nhập vào CVAT cho người sửa & QC duyệt) và đo đối chứng công bằng với gán tay trên **3 chỉ số bắt buộc**:
-  1. **Số lần vẽ lại / chuỗi**
-  2. **Số ID switch**
-  3. **Thời gian lao động / chuỗi frame** (gồm import + gán/sửa + QC/làm lại; tách riêng thời gian máy chạy).
+### Slide 2 — Bài toán & 3 Chỉ số Đo Bắt buộc
+- Gán nhãn tracking 2D thủ công tốn rất nhiều công sức (pilot 60 ảnh đã mất `3h14p45s`).
+- **3 chỉ số bắt buộc (Baseline → Pilot):**
+  1. **Số lần vẽ lại / chuỗi frame** (track sót vẽ mới + đoạn FN vẽ bù)
+  2. **Số ID switch** (prelabel → sau QC đạt `0`)
+  3. **Thời gian lao động / chuỗi** (`TG import + TG gán/sửa + TG QC & sửa lại`, tách riêng TG GPU)
+- **Phạm vi khóa V1:** `YOLO26m 640 + ByteTrack` mặc định trên lớp `car` (`clip05` dễ, `clip03` khó); sau khi khóa số liệu mới tiến hành 3 vòng cải tiến hậu kiểm (V2 → BoT-SORT → V3 Fine-tune) và phần mềm Web + Extension.
 
-### Slide 3 — Kiến trúc Pipeline & Kiểm soát chất lượng
-* Luồng 4 bước tái lập 100% (9/9 unit test pass):  
-  `prepare_mot_dev.py` (check SHA-256) → `src/track.py` (`YOLO26m + ByteTrack`) → `src/to_cvat.py` (xuất CVAT 1.1 XML, tự đặt `outside="1"` tại khoảng trống tránh nội suy ảo) → CVAT sửa & QC → `src/eval_benchmark.py` (tự động chấm F1/IoU/ID switch).
-* Tách sạch 3 thư mục nhãn: `annotations/prelabel/`, `annotations/corrected/`, `annotations/reviewed/`.
-* Đã kiểm chứng cổng re-import CVAT (**C03 đạt**).
+### Slide 3 — Kiến trúc Pipeline Khép kín & Kiểm soát Chất lượng
+- Luồng 5 bước tái lập 100%: `prepare_mot_dev.py` (SHA-256) → `src/track.py` → `src/to_cvat.py` → CVAT & QC → `src/eval_benchmark.py`.
+- 3 trụ cột chất lượng: tự chèn `outside="1"` chống nội suy ảo + **majority-vote nhãn track** cho đa lớp; tách 3 thư mục `prelabel/ corrected/ reviewed/` & cổng Re-import C03 đạt; **13/13 Python unit test pass**.
 
-### Slide 4 — Guideline & Thiết kế dữ liệu
-* **Guideline v0.3:** Thiết kế đầy đủ **10 lớp** (`configs/cvat_labels_full_v0.3.json`) sẵn sàng mở rộng; khóa phạm vi thực nghiệm ở lớp **`car`** để đo công bằng với model pretrained (COCO).
-* **Phân chia dữ liệu không rò rỉ:**
-  * Pilot chọn baseline: `kickoff` (60f).
-  * Phát triển (dùng cho thử nghiệm V2): `clip01`, `clip04` (200f).
-  * **Benchmark chính thức (giữ kín):** `clip05` (100f, ban ngày cầu vượt — **dễ**) và `clip03` (100f, phố đêm đông xe — **khó**).
+### Slide 4 — Guideline v0.3 & Thiết kế Dữ liệu Chống Rò rỉ
+- **Guideline v0.3:** Chuẩn hóa đủ 10 lớp (`configs/cvat_labels_full_v0.3.json`), khóa lớp `car` cho V1 pretrained, quy tắc `occluded` / `outside` / không gán nắp ca-pô, đảo vai & QC độc lập bởi Giang.
+- **Phân tách không rò rỉ theo `sequence_id`:**
+  - `kickoff` (60f): Pilot chọn V1 & kiểm tra mở rộng 6 lớp.
+  - `clip01`, `clip04` (200f): Tập phát triển tinh chỉnh V2.
+  - `clip05`, `clip03` (200f): Tập benchmark chính thức (giữ kín).
+  - BDD100K Detection (`5.000` train / `1.000` val, 9 lớp): chặn cứng toàn bộ 6 `sequence_id` của Team 054 + phân tầng `(timeofday, scene)`.
 
-### Slide 5 — Chọn Baseline V1 (`YOLO26m 640`) trên Pilot Kickoff
-* So sánh 5 cấu hình (`n/s/m/l 640`, `m 960`) trên 60 ảnh kickoff (`annotation/biuphay.zip`):
-  * **`YOLO26m 640` (chỉ `car`):** Precision **`93,7%`**, Recall **`82,8%`**, `38,59s`, **8/9 xe giữ nguyên 1 ID**.
-  * Khi mở 6 lớp chung: tụt xuống **28 ID switch** (20 ID switch giả do xe bán tải nhảy `car ↔ truck`), `0%` recall đèn/biển báo → chứng minh bằng số liệu lý do khóa lớp `car`.
+### Slide 5 — Pilot Kickoff (60f): Căn cứ chọn Baseline V1
+- So sánh 5 cấu hình trên `annotation/biuphay.zip`: **`YOLO26m 640` (chỉ `car`)** đạt **Precision `93,7%`, Recall `82,8%`**, `38,59s`, **8/9 xe giữ nguyên 1 ID**.
+- Mở 6 lớp chung COCO gây **28 ID switch** (20 IDSW giả do xe bán tải chớp `car ↔ truck`) và **0% recall** đèn/biển báo → căn cứ khóa lớp `car` cho V1.
 
-### Slide 6 — Kết quả Benchmark Chính thức (Manual vs AI-assisted — 200 ảnh qua QC)
-| Clip (100 ảnh) | Manual (phút) | AI-assisted (phút) | **Tiết kiệm TG** | Track vẽ mới (Manual → AI) | ID switch (Máy → Sau QC) |
-|---|---:|---:|---:|---:|---:|
-| **`clip05` (Dễ)** | 245,90 *(205,9 + 40 QC)* | 139,77 *(1 + 93,8 + 45 QC)* | **`43,16%`** (`-106,1p`) | `26 → 12` (**-53,8%**) | `15 → 0` |
-| **`clip03` (Khó)** | 141,16 *(121,2 + 20 QC)* | 120,40 *(1 + 84,4 + 35 QC)* | **`14,71%`** (`-20,8p`) | `24 → 0` (**-100%**) | `13 → 0` |
-| **TỔNG 200 ẢNH** | **387,06 phút** | **260,17 phút** | **`32,78%` (`-126,9p`)** | **`50 → 12` (-76,0%)** | **`28 → 0`** |
+### Slide 6 — Kết quả Benchmark Chính thức V1 (200 ảnh qua QC) *(+ Biểu đồ)*
+- **Tổng 200 ảnh:** Manual `387,06p` vs AI-assisted `260,17p` → **Tiết kiệm `32,78%` (`-126,89p`)** (`clip05`: `-43,16%`, `clip03`: `-14,71%`).
+- **Track vẽ mới từ đầu:** `50 → 12` (**`-76,0%`**, riêng `clip03` giảm `100%`).
+- **ID switch sau QC:** `28 → 0` ở cả 2 clip; độ đồng nhất 2 bản cuối trên `clip03` đạt **F1 `95,20%`**, Mean IoU `88,96%`.
 
-*(Thời gian máy chạy tách riêng: `70,28s` ở `clip05` và `50,70s` ở `clip03` trên RTX 3050 Ti. Độ đồng nhất 2 bản sau QC: `clip03` F1 = `95,20%`, Mean IoU = `0,890`, `0` ID switch.)*
+### Slide 7 — Phân tích 3 Lỗi gốc rễ của Baseline V1
+1. **FP nắp ca-pô xe quay:** 1 track đơn lẻ chiếm **88% FP** (`clip05`) và **67% FP** (`clip03`); bỏ riêng track này Precision nhảy lên `94,7%–95,9%`.
+2. **Xe nhỏ ở xa (`clip05`):** Resize `640` làm xe `16–32 px` còn `~15×9 px` → Recall chỉ `43,89%`.
+3. **Vỡ track ở 5 FPS & công QC:** `28` IDSW / `19` track đứt; trên `clip03`, công annotator giảm `29,5%` nhưng QC tốn thêm `15p` rà lỗi máy nên tiết kiệm ròng còn `14,71%`.
 
-### Slide 7 — Phân tích sâu lỗi gốc rễ của Baseline V1
-* **Khung thừa nắp ca-pô (FP):** Chiếm tới **88% FP** trên `clip05` (`71/81`) và **67% FP** trên `clip03` (`47/70`). Nếu chỉ lọc riêng 1 track nắp ca-pô này, Precision tăng vọt lên **`94,7%–95,9%`**.
-* **Xe nhỏ ở xa (`clip05`):** Resize về `640` làm xe xa còn `~15×9 px` → Recall chỉ `43,89%`. Ngược lại ở `clip03` (đêm nhưng xe gần to rõ), Recall tới `89,35%`.
-* **Ảnh hưởng của QC:** Trên `clip03`, công annotator giảm **29,5%** nhưng QC bản AI tốn thêm 15 phút rà lỗi máy → tiết kiệm ròng sau QC là **14,71%**.
+### Slide 8 — Vòng cải tiến V2 trên Tập Phát triển (`clip01` & `clip04`)
+- Thay đổi từng biến độc lập:
+  1. **`--filter-ego-hood`:** Xóa 100% nắp ca-pô V1, lọc nhầm `0/1.416` xe thật.
+  2. **`imgsz=960`:** Bắt thêm `+86%` đến `+125%` xe nhỏ (`≤32 px`), loại `1280` vì mất SUV ngược sáng.
+  3. **`configs/bytetrack-v2-m960.yaml` (`th=0.20, m=0.90`):** Track dài hơn `+48%`, giảm `~70%` track vụn (`≤2f`).
 
-### Slide 8 — Cải tiến có kiểm soát lên Pipeline V2 (trên `clip01` & `clip04`)
-Từ 3 lỗi gốc rễ ở Slide 7, nhóm thử nghiệm từng biến riêng lẻ **chỉ trên tập phát triển**:
-1. **Bộ lọc `--filter-ego-hood`:** Loại **100% khung nắp ca-pô**, lọc nhầm **`0/1.416` xe thật**.
-2. **Nâng `imgsz=960`:** Bắt thêm **+86% đến +125%** xe nhỏ ở xa (loại `1280` vì mất xe lớn khi ngược sáng).
-3. **ByteTrack V2 (`th=0.20`, `m=0.90` cho 5 FPS):** Track **dài hơn +48%**, giảm **~70% track vụn (`≤ 2f`)**.
+### Slide 9 — Nâng cấp Tracker: `ByteTrack` vs `BoT-SORT` (`GMC` & `ReID`) *(+ Biểu đồ)*
+- **`BoT-SORT GMC` (`with_reid: False`, `sparseOptFlow`, `+0 MB` VRAM):** Giảm **54%–67% IDSW** (`13→6` trên `clip03`, `15→5` trên `clip05`), kéo F1 `clip05` từ `53,4% → 59,1% → 67,2%` (`Recall 77,3%`).
+- **`BoT-SORT ReID`:** Tăng FP, tụt F1 và tăng ngược IDSW ở phố đêm/xe xa → chọn tắt ReID.
+- **Khe hở phát hiện mới:** Ở `imgsz=960`, `clip05` vẫn lọt **58 box nắp ca-pô** (rộng `72–78% W` < ngưỡng lọc `80%`) → động lực trực tiếp cho V3 Fine-tune.
 
-### Slide 9 — Mở rộng Hệ thống: Web giao việc + Chrome Extension CVAT
-* **Web giao việc & QC (`web/` + Supabase):** Phân quyền 3 vai (`Lead`, `QC`, `Member`), **Auto-QC ngay trên trình duyệt** (chặn nộp XML rỗng/sai nhãn), xuất báo cáo CSV.
-* **Chrome/Edge Extension (`extension/`):** Nhúng nút **Team054 · CVAT** trực tiếp vào `http://localhost:8080` — tự đọc `source.zip`, tạo Task + nạp `prelabel.xml`, chống tạo trùng và xuất XML + Auto-QC trong 1 click (không cần mật khẩu CVAT).
+### Slide 10 — Vòng cải tiến V3: Fine-tune `YOLO26m` trên BDD100K (9 lớp) *(+ Biểu đồ Val mAP50)*
+- Chống data leakage 6 `sequence_id`, lấy mẫu phân tầng `5.000` train / `1.000` val, huấn luyện trên **Google Colab T4** (`imgsz=960`, `25` epochs, `42,02 MB`).
+- **Validation BDD100K (1.000 ảnh):** All 9 classes **mAP50 `53,03%`** (P `63,85%`), `car` **`77,60%`**, `pedestrian` `64,96%`, `traffic_sign` `61,45%`, `traffic_light` `58,73%`.
+- **2 nâng cấp đi kèm:** `resolve_track_label()` (majority-vote trong `src/to_cvat.py`) và `configs/botsort-v3.yaml` (`track_high = new_track = 0.50`, `track_low = 0.20`).
 
-### Slide 10 — Kết luận, Giới hạn & Hướng phát triển
-* **Kết luận:** Luồng `YOLO26m + ByteTrack → CVAT` đạt mức tiết kiệm thực tế **`32,78%` tổng thời gian lao động** và giảm **`76%` số track phải vẽ mới** trên 200 ảnh benchmark, giữ `0` ID switch sau QC.
-* **Giới hạn:** Thử nghiệm mẫu nhỏ (2 clip × 100 ảnh, lớp `car`); trên `clip03` do điều phối tiến độ giai đoạn nước rút, cùng một annotator thực hiện hai nhánh cách nhau hơn 10 giờ (cả 4 bản cuối đều qua Giang QC độc lập); V2 mới kiểm chứng định tính trên tập phát triển.
-* **Hướng tiếp theo:** Đo benchmark chính thức cho V2 (`m960`), mở rộng đa lớp, và triển khai chính thức Web + Extension cho cả nhóm.
+### Slide 11 — Kết quả V3 Fine-tune: Tiến hóa 4 đời & Mở khóa Đa lớp *(+ Biểu đồ)*
+- **TẮT hoàn toàn `--filter-ego-hood`:** **`0` box nắp ca-pô** trên toàn bộ 15 lượt đánh giá (`1.380` frame).
+- **`clip05` (`car`):** Precision cao nhất **`75,20%`**, **F1 `72,28%`** (`+18,9%` vs V1, `+5,1%` vs pretrained BoT-SORT), track đứt thấp nhất (`4`), đoạn FN thấp nhất (`29`).
+- **`clip03` (`car`):** **F1 `92,58%`** (Recall `96,51%`, `6` IDSW, `0` track sót, tốc độ `9,27s / 100f`).
+- **`kickoff` (6 lớp):** `car` **F1 `94,48%`** (`1` IDSW, `1` track đứt), `traffic_sign` **`0% → 95%`** Recall (`90%` @0.50), `traffic_light` **`10% → 74,2%`** (@0.20), `bus` khôi phục IoU `84,9%`, **`0` FP `truck`**.
+
+### Slide 12 — Bonus Hệ thống Vận hành: Web Live & Extension `Team054 · CVAT`
+- **Web (`https://team054-workflow.pages.dev`):** Cloudflare Pages + Supabase Auth/DB/Storage + phân quyền RLS `Lead / Member / QC` + Auto-QC trên trình duyệt + xuất CSV.
+- **Extension (`Team054 · CVAT` trên `localhost:8080`):** 1 chạm tạo Task & nạp `source.zip`, xuất XML + Auto-QC, Tab **Soi bài (QC)** mở trực tiếp bản nộp của Member theo từng vòng sửa.
+- **Quy trình 5 bước khép kín:** Lead giao việc → Member tải & nạp CVAT → Sửa & Xuất XML → Nộp bài + Auto-QC → QC soi mắt & Duyệt / CSV.
+
+### Slide 13 — Tổng kết, Giới hạn & Hướng phát triển
+- Tổng hợp 3 nhóm kết quả (đạt & vượt đề bài gốc · chuỗi tiến hóa V1→V3 · hệ thống vận hành & kỷ luật kỹ thuật), nêu minh bạch giới hạn thực nghiệm và 3 hướng mở rộng tiếp theo.
 
 ---
 
-## Phần B: Kịch bản Quay Video Demo Dự phòng (2 phút 30 giây)
+## Phần B: Khung ý tưởng Video Demo (Sẽ lên kịch bản chi tiết từng scene theo mạch nâng cấp)
 
-1. **[0:00 – 0:25] Giới thiệu Repo & Kiểm thử:** Mở `N1_02A_Team054`, chạy `python -m unittest discover -s tests -v` (hiện `Ran 9 tests ... OK`).
-2. **[0:25 – 0:55] Chạy Converter & Chấm tự động:** Chạy `python -m src.eval_benchmark --ref annotations/reviewed/clip03_ai_reviewed.zip --pred annotations/prelabel/clip03_prelabel_m640.xml` (hiện F1 `89,2%`, Mean IoU `0,854`, 13 IDSW).
-3. **[0:55 – 1:50] Demo trực tiếp trên CVAT local (`http://localhost:8080`):** Mở `clip04_AI_v2_m960` (Task #35) tua vài frame cho thấy khung V2 ôm sát sạch bóng nắp ca-pô; kéo chỉnh thử 1 khung + lưu (`Ctrl+S`) → Export `CVAT for video 1.1`.
-4. **[1:50 – 2:30] Tổng kết kết quả:** Mở sheet `Tong_hop_So_sanh` trong `reports/N1-02A_Bang_Log_Benchmark_Team054.xlsx` (chốt mức tiết kiệm **43,2%** ở `clip05`, **14,7%** ở `clip03`, **32,8%** tổng chung) và lướt nhanh giao diện Web Team054.
+1. **Scene 1 — Mở đầu & Bài toán gốc + Benchmark V1:** Giới thiệu đề tài N1-02A, kết quả tiết kiệm `32,78%` TG lao động, và cho thấy trực quan trên CVAT các lỗi gốc rễ của V1 (nắp ca-pô, sót xe xa `clip05`, vỡ track).
+2. **Scene 2 — Hành trình cải tiến từng đời (`V1 → V2 → BoT-SORT → V3`):** So sánh trực quan trên CVAT cùng đoạn clip (`clip05` / `clip03` / `kickoff`) cách từng đời giải quyết lỗi đời trước — đỉnh điểm là **V3 Fine-tune (`botsort-v3.yaml`, tắt lọc nắp ca-pô)** sạch 100% nắp ca-pô và bắt đa lớp 9 đối tượng.
+3. **Scene 3 — Bonus Hệ thống vận hành thực tế (Web + Extension CVAT):** Chạy nhanh trọn vòng 5 bước trên `https://team054-workflow.pages.dev` + `Team054 · CVAT` (`localhost:8080`) từ Lead giao gói → Member nạp/sửa/nộp Auto-QC → QC soi bài & duyệt + xuất CSV.
+4. **Scene 4 — Chốt kết quả & Kiểm thử:** Chạy `python -m unittest discover -s tests -v` (`13/13 OK`) và chốt tổng kết dự án.
