@@ -4,7 +4,7 @@
 **Khối / Lĩnh vực:** Giảm thao tác tay  
 **Dữ liệu:** BDD100K (MOT)  
 **Nhóm thực hiện:** Team 054 — Cù Việt Đức (Leader / Annotator), Nguyễn Văn Hoà (Kỹ thuật & Prelabel), Bùi Lê Đình Văn (Annotator chính / CVAT), Nguyễn Hán Trường Giang (QC độc lập), Lê Quang Tuân (Tổng hợp số liệu & Báo cáo)  
-**Trạng thái tài liệu:** Bản hoàn chỉnh cuối kỳ (10/12/2026) — đã điền đầy đủ 100% số liệu benchmark V1 (4 bản qua QC độc lập của Giang), đối chiếu tự động bằng `src/eval_benchmark.py`, kết quả thử nghiệm cải tiến **V2** (`clip01`/`clip04`), thí nghiệm hậu kiểm mở rộng với **BoT-SORT** (`GMC` & `GMC + ReID`) và phần mềm mở rộng Web + Extension.
+**Trạng thái tài liệu:** Bản hoàn chỉnh cuối kỳ (12/12/2026) — đã điền đầy đủ 100% số liệu benchmark V1 (4 bản qua QC độc lập của Giang), đối chiếu tự động bằng `src/eval_benchmark.py`, kết quả thử nghiệm cải tiến **V2** (`clip01`/`clip04`), thí nghiệm hậu kiểm **BoT-SORT** (`GMC` & `GMC + ReID`), kết quả **V3 Fine-tune `YOLO26m` trên BDD100K (9 lớp) + `BoT-SORT GMC` (`configs/botsort-v3.yaml`)**, và hệ thống mở rộng Web + Extension.
 
 ---
 
@@ -211,17 +211,92 @@ Toàn bộ các cấu hình `960` dưới đây đều dùng chung detector và 
 3. **Phát hiện khe hở mới của bộ lọc nắp ca-pô ở `imgsz=960`:** Kiểm tra trực tiếp `runs/botsort-exp/clip05_botsort_gmc/tracking.csv` cho thấy trên `clip03` sạch 100% (`0` box nắp ca-pô), nhưng trên `clip05` vẫn lọt **3 track nắp ca-pô (`58` box: `track_id=23, 153, 220`)**. Nguyên nhân là từ detector `YOLO26m` (pretrained COCO không loại trừ ego-vehicle): ở `imgsz=960`, box nắp ca-pô hẹp hơn (`72%–78%` chiều rộng ảnh, dù vẫn bẹp sát đáy `y1 ≈ 615–620 px ≈ 85% H`, `y2 = 720 px`), nên lọt qua ngưỡng cứng `min_width_ratio = 0.80` của `is_ego_hood_box`.
 4. **Gói `source.zip` kiểm chứng trực quan trên Extension CVAT:** Đã đóng sẵn 4 gói thử nghiệm trong `runs/botsort-exp/` (`clip03-botsort-gmc-source.zip`, `clip03-botsort-reid-source.zip`, `clip05-botsort-gmc-source.zip`, `clip05-botsort-reid-source.zip`) cùng bộ 5 gói 500 frames trong `runs/prelabel-5clips-bundles/` để kiểm tra trực quan bằng mắt trên CVAT local.
 
+### 6.6. Thử nghiệm mở rộng hậu kiểm V3: Fine-tune `YOLO26m` trên BDD100K Detection (9 lớp) + `BoT-SORT GMC` (`configs/botsort-v3.yaml`)
+*(Thử nghiệm bổ sung thực hiện trên nhánh `feat/yolo26m-finetune` sau khi khóa benchmark V1 và hoàn tất thí nghiệm BoT-SORT, nhằm giải quyết tận gốc 2 giới hạn của detector COCO pretrained: nhận nhầm nắp ca-pô xe quay ở `imgsz=960` và bỏ sót/thiếu nhãn giao thông khi mở rộng đa lớp. Kết quả được tách bạch hoàn toàn trong `runs/v3-finetune/`, **không trộn vào bảng benchmark V1** ở Mục 4.)*
+
+#### a) Dữ liệu huấn luyện, quy trình chống rò rỉ dữ liệu (Anti-Leakage) và cấu hình Fine-tune
+- **Bộ dữ liệu nguồn:** BDD100K Detection (`solesensei/solesensei_bdd100k`), chuẩn hóa sang định dạng YOLO bằng `tools/prepare_bdd100k_yolo.py` (đã có unit test kiểm chứng chống rò rỉ và phân tầng trong `tests/test_prepare_bdd100k_yolo.py`).
+- **Chống Data Leakage tuyệt đối:** Script lọc và chặn toàn bộ **6 `sequence_id`** thuộc bộ dữ liệu đánh giá/phát triển của Team 054 (`b213e4eb-09c01a17`, `b1c66a42-6f7d68ca`, `b1c9c847-3bda4659`, `b1ca2e5d-84cf9134`, `b1cd1e94-549d0bfe`, `b1cebfb7-284f5117`) trước khi lấy mẫu train/val.
+- **Lấy mẫu phân tầng (Stratified Sampling):** Giữ cân bằng phân bố theo cặp `(timeofday, scene)` với `seed=42`, quy mô **5.000 ảnh train / 1.000 ảnh val** trên **9 lớp giao thông** (`car, truck, bus, pedestrian, motor, bicycle, rider, traffic_sign, traffic_light` — loại lớp `train` siêu hiếm).
+- **Huấn luyện chuyển giao (Transfer Learning / Fine-tune):** Chạy trên **Google Colab T4 GPU** qua notebook tái lập `notebooks/Team054_YOLO26m_BDD100K_Finetune_Colab.ipynb`, khởi tạo từ trọng số pretrained `yolo26m.pt`, `imgsz=960`, `25` epochs, `cos_lr=True`, `amp=True`, `cls_remap=True`. Trọng số tốt nhất sau fine-tune có dung lượng **`42,02 MB`** (`runs/v3-finetune/yolo26m_bdd100k_full9_img960_n5000_best.pt`).
+
+#### b) Chất lượng trên tập Validation BDD100K (`1.000` ảnh, `imgsz=960`, 9 lớp — `runs/v3-finetune/val_metrics.json`)
+
+| Lớp đối tượng | Precision | Recall | **mAP50** | mAP50-95 |
+|---|---:|---:|---:|---:|
+| **Tổng hợp 9 lớp (All)** | **`63,85%`** | **`49,78%`** | **`53,03%`** | **`28,78%`** |
+| `car` | `82,13%` | `68,95%` | **`77,60%`** | `47,09%` |
+| `pedestrian` | `78,01%` | `55,55%` | `64,96%` | `32,42%` |
+| `traffic_sign` | `69,01%` | `57,25%` | `61,45%` | `32,18%` |
+| `traffic_light` | `71,18%` | `55,92%` | `58,73%` | `21,89%` |
+| `bus` | `54,36%` | `55,03%` | `52,69%` | `39,16%` |
+| `truck` | `62,99%` | `40,67%` | `48,87%` | `33,00%` |
+| `bicycle` | `57,66%` | `45,05%` | `44,57%` | `20,52%` |
+| `rider` | `42,62%` | `39,62%` | `36,13%` | `17,67%` |
+| `motor` | `56,72%` | `30,00%` | `32,29%` | `15,04%` |
+
+#### c) Hai tinh chỉnh đi kèm V3 (`src/to_cvat.py` & `configs/botsort-v3.yaml`)
+1. **Biểu quyết đa số cho nhãn track trong `src/to_cvat.py`:** Trước đây `src/to_cvat.py` lấy nhãn của frame đầu tiên (`items[0]['class']`) gán cho toàn bộ track. Khi chạy đa lớp, nếu 1–2 frame đầu khi xe mới vào khung bị nhầm tạm (ví dụ `kickoff` `track 66` có 2 frame đầu `car` rồi 17 frame sau là `bus`), cả track bị gán sai thành `car` làm Recall lớp `bus` tụt về `0%`. Nhóm đã nâng cấp `resolve_track_label()` chọn nhãn theo **số frame chiếm đa số** (hòa xét tổng `confidence`, rồi thứ tự xuất hiện) và bổ sung unit test (`13/13` Python unit test pass).
+2. **Hiệu chỉnh ngưỡng tracker riêng cho V3 (`configs/botsort-v3.yaml`):** Vì V3 đã học đúng phân bố BDD100K nên nhạy hơn hẳn với xe siêu nhỏ ở xa (`≤ 24 px`). Nếu dùng lại ngưỡng thấp `th=0.20` của V2 sẽ sinh nhiều FP nền ngoài phạm vi người gán nhãn (Precision `clip05` chỉ `48,10%`). Nhóm tách cấu hình `configs/botsort-v3.yaml` (`with_reid: false`, `gmc_method: sparseOptFlow`, `match_thresh: 0.90`, `track_buffer: 30`, nâng **`track_high_thresh = new_track_thresh = 0.50`**, giữ **`track_low_thresh = 0.20`**, `conf = 0.20`) để chặn track rác ngay lúc khởi tạo nhưng vẫn giữ liên kết vòng 2 khi xe bị che khuất thoáng qua.
+
+#### d) Kết quả đối chiếu A/B tự động (`src/eval_benchmark.py`, IoU ≥ `0,50`)
+*Toàn bộ các lượt chạy V3 dưới đây đều **TẮT hoàn toàn `--filter-ego-hood`** (chạy trên RTX 3050 Ti, `imgsz=960`, tốc độ thực tế `~9,3–11,2s / 100 frame` sau khi làm nóng GPU).*
+
+**1. Trên `clip05` (ban ngày, nhiều xe nhỏ — đối chiếu `annotations/reviewed/clip05_ai_reviewed.zip`, lớp `car`, 34 track / 401 box):**
+
+| Cấu hình (`YOLO26m`) | Lọc nắp ca-pô | Box nắp ca-pô lọt | TP / FP / FN | Precision | Recall | **F1** | Mean IoU | IDSW | Track đứt | Track sót | Đoạn FN |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| V1: Pretrained `640` + ByteTrack | Tắt | `71` | `176 / 82 / 225` | `68,22%` | `43,89%` | `53,41%` | **`83,18%`** | `15` | `5` | `12` | `45` |
+| V2: Pretrained `960` + ByteTrack | Bật | — | `217 / 116 / 184` | `65,17%` | `54,11%` | `59,13%` | `79,12%` | `14` | `9` | `11` | `46` |
+| Pretrained `960` + BoT-SORT GMC (`th=0.20`) | Bật | `58` | `310 / 212 / 91` | `59,39%` | `77,31%` | `67,17%` | `81,86%` | **`5`** | `8` | `7` | `34` |
+| V3 Fine-tune `960` + BoT-SORT (`th=0.20`, `car`) | **Tắt** | **`0`** | `317 / 342 / 84` | `48,10%` | **`79,05%`** | `59,81%` | `80,67%` | `12` | `12` | **`5`** | `34` |
+| V3 Fine-tune `960` + BoT-SORT (`th=0.45`, `car`) | **Tắt** | **`0`** | `292 / 164 / 109` | `64,04%` | `72,82%` | `68,14%` | `81,94%` | `7` | `5` | `7` | **`29`** |
+| **V3 Fine-tune `960` + `botsort-v3.yaml` (`th=0.50`, `car`)** | **Tắt** | **`0`** | **`279 / 92 / 122`** | **`75,20%`** | `69,58%` | **`72,28%`** | `82,54%` | `7` | **`4`** | `8` | **`29`** |
+| V3 Fine-tune `960` + `botsort-v3.yaml` (`th=0.50`, `full9` → đánh giá `car`) | **Tắt** | **`0`** | `272 / 94 / 129` | `74,32%` | `67,83%` | `70,93%` | `82,64%` | `8` | **`4`** | `8` | **`29`** |
+
+**2. Trên `clip03` (phố đêm, đông xe — đối chiếu `annotations/reviewed/clip03_ai_reviewed.zip`, lớp `car`, 19 track / 601 box):**
+
+| Cấu hình (`YOLO26m`) | Lọc nắp ca-pô | Box nắp ca-pô lọt | TP / FP / FN | Precision | Recall | **F1** | Mean IoU | IDSW | Track đứt | Track sót | Đoạn FN |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| V1: Pretrained `640` + ByteTrack | Tắt | `47` | `537 / 66 / 64` | `89,05%` | `89,35%` | `89,20%` | `85,35%` | `13` | `14` | `0` | `28` |
+| V2: Pretrained `960` + ByteTrack | Bật | `0` | `571 / 55 / 30` | **`91,21%`** | `95,01%` | `93,07%` | `83,11%` | `9` | `8` | `0` | `15` |
+| Pretrained `960` + BoT-SORT GMC (`th=0.20`) | Bật | `0` | `584 / 64 / 17` | `90,12%` | `97,17%` | **`93,51%`** | **`89,69%`** | **`6`** | **`5`** | `0` | `10` |
+| V3 Fine-tune `960` + BoT-SORT (`th=0.20`, `car`) | **Tắt** | **`0`** | **`587 / 149 / 14`** | `79,76%` | **`97,67%`** | `87,81%` | `85,90%` | **`6`** | **`5`** | **`0`** | **`9`** |
+| V3 Fine-tune `960` + BoT-SORT (`th=0.45`, `car`) | **Tắt** | **`0`** | `583 / 84 / 18` | `87,41%` | `97,00%` | `91,96%` | `86,12%` | **`6`** | `7` | **`0`** | `12` |
+| **V3 Fine-tune `960` + `botsort-v3.yaml` (`th=0.50`, `car`)** | **Tắt** | **`0`** | `580 / 72 / 21` | `88,96%` | `96,51%` | **`92,58%`** | `86,19%` | **`6`** | `7` | **`0`** | `13` |
+| V3 Fine-tune `960` + `botsort-v3.yaml` (`th=0.50`, `full9` → đánh giá `car`) | **Tắt** | **`0`** | `579 / 79 / 22` | `87,99%` | `96,34%` | `91,98%` | `86,21%` | **`6`** | `7` | **`0`** | `13` |
+
+**3. Năng lực đa lớp trên `kickoff` (`annotation/biuphay.zip`, 60 frame, 6 lớp, tất cả đều dùng `BoT-SORT GMC` tại `imgsz=960`):**
+
+| Lớp (số box GT) | Pretrained COCO + BoT-SORT (`th=0.20`, lọc hood) | V3 Fine-tune + BoT-SORT (`th=0.20`, tắt lọc, majority-vote) | **V3 Fine-tune + `botsort-v3.yaml` (`th=0.50`, tắt lọc, majority-vote)** |
+|---|---|---|---|
+| `car` (379) | P `87,1%` · R `80,2%` · **F1 `83,5%`** · IDSW `3` · Đứt `5` | P `91,4%` · R `92,4%` · **F1 `91,9%`** · IDSW `3` · Đứt `3` | P **`96,4%`** · R **`92,6%`** · **F1 `94,5%`** · IDSW **`1`** · Đứt **`1`** |
+| `traffic_light` (120) | P `100%` · R `10,0%` · **F1 `18,2%`** · IDSW `1` | P `73,6%` · R **`74,2%`** · **F1 `73,9%`** · IDSW **`0`** | P `56,8%` · R `20,8%` · F1 `30,5%` · IDSW **`0`** *(R `50,0%` ở `th=0.45`)* |
+| `traffic_sign` (60) | **`0,0%`** *(COCO không có lớp biển báo)* | P `18,8%` · R **`95,0%`** (`57/60`, IoU `86,3%`, IDSW `0`)\* | P `25,8%` · R **`90,0%`** (`54/60`, IoU `86,4%`, IDSW `0`)\* |
+| `motor` (120) | P `98,3%` · R `49,2%` · F1 `65,6%` · IDSW `0` | P `93,3%` · R `46,7%` · F1 `62,2%` · IDSW `0` | P `96,6%` · R `47,5%` · F1 `63,7%` · IDSW `0` |
+| `bus` (25) | P `83,3%` · R `40,0%` · F1 `54,1%` · IDSW `0` | P `28,6%` · R `32,0%` · F1 `30,2%` · IoU `81,0%` · IDSW `0` | P `46,2%` · R `24,0%` · F1 `31,6%` · IoU **`84,9%`** · IDSW `0` |
+| `truck` (33) | P `10,1%` · R `24,2%` (`71` FP do chớp nháy bán tải) | `0,0%` (`9` FP — theo quy ước BDD100K xếp bán tải vào `car`) | `0,0%` (**`0` FP** — hết hoàn toàn lỗi chớp nháy `car ↔ truck`) |
+
+*\*Ghi chú `traffic_sign`: bản GT `biuphay.zip` chỉ gắn nhãn 1 biển báo chính trong khi V3 phát hiện đầy đủ các biển báo thực tế trên đường nên Precision đo máy thấp dù Recall đạt `90%–95%`.*
+
+#### e) Tổng kết giá trị thực tiễn của V3 Fine-tune
+1. **Triệt tiêu 100% lỗi nắp ca-pô từ gốc detector:** Trên toàn bộ **15 lượt chạy đánh giá (`1.380` frame)** ở mọi mức ngưỡng (`0.20`, `0.45`, `0.50`) với `--filter-ego-hood` **tắt hoàn toàn**, V3 sinh ra **`0` box nắp ca-pô** — xóa bỏ nhu cầu viết luật heuristic lọc theo tọa độ đáy ảnh.
+2. **Bước nhảy chất lượng rõ rệt nhất trên cảnh khó về xe nhỏ (`clip05`):** Kết hợp V3 với `configs/botsort-v3.yaml` (`th=0.50`) đạt **F1 `72,28%`** (`+18,87%` so với V1 `53,41%`, `+13,15%` so với V2 `59,13%`, `+5,11%` so với pretrained BoT-SORT `67,17%`), đạt **Precision cao nhất (`75,20%`)**, **track đứt thấp nhất (`4`)** và **đoạn FN vẽ bù thấp nhất (`29`)** trong toàn bộ các cấu hình từng thử.
+3. **Mở khóa tiền gán nhãn đa lớp thực sự cho BDD100K:** Trên `kickoff`, V3 kéo `car` lên **F1 `94,48%`** (`IDSW=1`, `track_breaks=1`), đưa `traffic_sign` từ **`0% → Recall 90%–95%`**, kéo `traffic_light` từ **`10% → 74,2%`** (ở `th=0.20`), bổ sung lớp `rider`, và loại bỏ lỗi chớp nháy `car ↔ truck` trên xe bán tải.
+4. **Đánh đổi ngưỡng khi chạy đa lớp:** Ngưỡng `th=0.50` trong `configs/botsort-v3.yaml` là lựa chọn tối ưu cho phương tiện (`car`, `motor`, `bus`) và làm sạch nhiễu nền; khi bài toán ưu tiên bắt tối đa đèn giao thông siêu nhỏ ở xa (`traffic_light`), có thể hạ `track_high_thresh / new_track_thresh` về `0,35–0,45` (hoặc `0,20`).
+5. **Gói `source.zip` cuối cùng sẵn sàng nạp Extension CVAT:** Đã đóng gói 5 bộ sạch trong `runs/v3-finetune/tuned/` (`clip03-v3-botsort-th50-{car,full9}-source.zip`, `clip05-v3-botsort-th50-{car,full9}-source.zip`, `kickoff-v3-botsort-th50-full9-source.zip`).
+
 ---
 
 ## 7. Giới hạn Thực nghiệm và Hướng Cải thiện
 
 ### 7.1. Giới hạn của đợt thử nghiệm
 - **Quy mô nhỏ:** Benchmark V1 thực hiện trên 2 clip 100 frame (`clip05` dễ, `clip03` khó) và chỉ trên lớp `car`; kết quả phản ánh thử nghiệm quy mô nhỏ của nhóm, chưa suy rộng cho toàn bộ bộ dữ liệu BDD100K MOT hay mọi loại đối tượng.
-- **Tách bạch phiên bản V1, V2 và thí nghiệm hậu kiểm BoT-SORT:** Cấu hình V2 (`imgsz=960`, `--filter-ego-hood`, `configs/bytetrack-v2-m960.yaml`) mới đo thống kê trên `clip01`/`clip04`, còn thử nghiệm `BoT-SORT` ở Mục 6.5 là đối chiếu hậu kiểm bằng script trên bản QC đã có sẵn; cả hai chưa có đợt đo tiết kiệm thời gian lao động người thật + QC độc lập mới so với gán tay nên không gộp vào bảng benchmark V1.
+- **Tách bạch phiên bản V1, V2 và các thí nghiệm hậu kiểm BoT-SORT / V3 Fine-tune:** Cấu hình V2 (`imgsz=960`, `--filter-ego-hood`, `configs/bytetrack-v2-m960.yaml`) mới đo thống kê trên `clip01`/`clip04`, còn các thí nghiệm `BoT-SORT` (Mục 6.5) và `V3 Fine-tune` (Mục 6.6) là đối chiếu hậu kiểm bằng script trên bản QC đã có sẵn; tất cả chưa có đợt đo thời gian lao động người thật + QC độc lập mới so với gán tay nên được giữ tách biệt hoàn toàn khỏi bảng benchmark V1.
 - **Điều phối annotator trên `clip03`:** Trên `clip05`, hai nhánh do hai thành viên độc lập thực hiện (Văn làm Manual, Đức làm AI-assisted). Trên `clip03`, do điều phối tiến độ giai đoạn nước rút, cùng một annotator (Đức) thực hiện nhánh AI-assisted cách nhánh Manual hơn 10 giờ nên có thể tồn tại hiệu ứng quen cảnh nhẹ; tuy nhiên cả bốn bản cuối đều được Giang QC độc lập theo cùng `Guideline v0.3`.
-- **Phần mềm mở rộng đã hoàn thiện (`web/`, `extension/`, `supabase/`):** Ngoài phạm vi lõi N1-02A, nhóm đã xây dựng hoàn chỉnh Web giao việc & QC (kết nối Supabase, Auto-QC trên trình duyệt) và Chrome/Edge Extension tích hợp trực tiếp CVAT local (`docs/WEB.md`, `docs/EXTENSION.md`, 9/9 Python unit test pass) sẵn sàng trình diễn mở rộng.
+- **Phần mềm mở rộng đã hoàn thiện (`web/`, `extension/`, `supabase/`):** Ngoài phạm vi lõi N1-02A, nhóm đã xây dựng và triển khai hoàn chỉnh Web giao việc & QC (Cloudflare Pages + Supabase Auth/DB/Storage + phân quyền RLS `Lead / Member / QC` + Auto-QC trên trình duyệt + xuất CSV) và Chrome/Edge Extension tích hợp trực tiếp CVAT local (`docs/WEB.md`, `docs/EXTENSION.md`, **13/13 Python unit test pass**).
 
-### 7.2. Hướng cải thiện đề xuất sau sprint
-1. **Đánh giá thực tế ứng viên V2 / `BoT-SORT GMC` bởi annotator/QC:** Thành viên kiểm thử các gói V2 (`clip01`, `clip04`) và ứng viên `BoT-SORT GMC` (`with_reid: False`, `gmc_method: sparseOptFlow`) trên CVAT, đồng thời cập nhật nhánh lọc phụ cho box nắp ca-pô dẹt sát đáy ảnh (`width ≥ 65% W`, `y1 ≥ 80% H`, `y2 ≥ 95% H`) sau khi kiểm chứng không lọc nhầm xe thật trước khi chốt thay thế V1 ở vòng sau.
-2. **Mở rộng đa lớp & fine-tune có điều kiện:** Chỉ fine-tune `YOLO26m` nếu sau khi nâng lên V2 (`imgsz=960`) vẫn còn sót nhiều xe tầm trung/cảnh đêm và nhóm chuẩn bị được tập train/val BDD100K riêng có nhãn gốc đã QC (không dùng tập benchmark). Khi mở rộng sang `truck`, `bus`, `motor`, `traffic_light`, `traffic_sign`, cần tách rõ quy tắc gom nhóm `car/truck` (như xe bán tải).
-3. **Tự động hóa giao/nhận việc (phần mở rộng đang tạm dừng `S01–S05b`):** Nối luồng web giao việc + import trực tiếp vào CVAT local để giảm thao tác tải/nhập file thủ công.
+### 7.2. Hướng cải thiện đề xuất cho giai đoạn triển khai mở rộng
+1. **Đo thời gian lao động thực tế (Human-in-the-loop) cho ứng viên V3 + `configs/botsort-v3.yaml`:** Thực hiện đợt pilot bấm giờ annotator + QC trên tập clip mới (chưa từng dùng trong kiểm thử) qua hệ thống Web + Extension để đo định lượng mức tiết kiệm công sức bổ sung của V3 so với V1 (`32,78%`).
+2. **Đồng bộ quy ước đa lớp & mở rộng quy mô fine-tune nếu sản xuất 9 lớp:** Cập nhật Guideline v0.3 thống nhất ranh giới `car / truck` (xe bán tải) theo chuẩn BDD100K, bổ sung tùy chọn ngưỡng thấp riêng cho lớp đối tượng nhỏ (`traffic_light`), và có thể mở rộng quy mô tập train từ `5.000` lên `10.000–20.000` ảnh BDD100K (tiếp tục fine-tune từ checkpoint V3 bằng tùy chọn `RESUME` trong notebook Colab) để cải thiện thêm các lớp ít mẫu như `motor` và `rider`.
+3. **Tích hợp trực tiếp pipeline V3 vào luồng tạo gói tự động:** Đóng gói lệnh gọi `YOLO26m V3 + configs/botsort-v3.yaml → src/to_cvat.py (majority-vote) → src/pack_bundle.py` thành một bước sinh gói `source.zip` duy nhất để Lead đẩy thẳng lên Web giao việc.

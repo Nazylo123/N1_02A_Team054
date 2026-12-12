@@ -26,6 +26,23 @@ def clamp(val, lo, hi):
     return max(lo, min(hi, val))
 
 
+def resolve_track_label(items):
+    """Choose a track's CVAT label by majority frame count (tie-break: total confidence, then first seen)."""
+    counts = defaultdict(int)
+    conf_sums = defaultdict(float)
+    first_idx = {}
+    for idx, item in enumerate(items):
+        cls = item['class']
+        counts[cls] += 1
+        conf_sums[cls] += float(item.get('confidence', 0.0))
+        if cls not in first_idx:
+            first_idx[cls] = idx
+    return max(
+        counts.keys(),
+        key=lambda cls: (counts[cls], conf_sums[cls], -first_idx[cls]),
+    )
+
+
 def load_tracking_csv(path):
     tracks = defaultdict(list)
     with path.open(encoding='utf-8-sig', newline='') as stream:
@@ -55,6 +72,7 @@ def build_cvat_xml(frames, tracks, allowed_classes=None, filter_ego_hood=False):
 
     labels_seen = set()
     filtered_tracks = {}
+    track_labels = {}
     for tid, items in sorted(tracks.items()):
         valid = []
         seen_frames = set()
@@ -75,9 +93,11 @@ def build_cvat_xml(frames, tracks, allowed_classes=None, filter_ego_hood=False):
             if filter_ego_hood and is_ego_hood_box(item['x1'], item['y1'], item['x2'], item['y2'], width, height):
                 continue
             valid.append(item)
-            labels_seen.add(item['class'])
         if valid:
+            resolved_label = resolve_track_label(valid)
             filtered_tracks[tid] = valid
+            track_labels[tid] = resolved_label
+            labels_seen.add(resolved_label)
 
     if not labels_seen:
         labels_seen = set(allowed_classes) if allowed_classes else {'car'}
@@ -108,8 +128,8 @@ def build_cvat_xml(frames, tracks, allowed_classes=None, filter_ego_hood=False):
 
     # Emit tracks with explicit outside="1" on gap/termination frames
     # so CVAT does not interpolate phantom boxes when a car disappears.
-    for new_tid, (_, items) in enumerate(sorted(filtered_tracks.items())):
-        label = items[0]['class']
+    for new_tid, (orig_tid, items) in enumerate(sorted(filtered_tracks.items())):
+        label = track_labels[orig_tid]
         track_el = ET.SubElement(root, 'track', {
             'id': str(new_tid),
             'label': label,

@@ -1,0 +1,18 @@
+# BoT-SORT GMC tracker configuration tuned for V3 fine-tuned YOLO26m (BDD100K 9-class, imgsz=960).
+# Fine-tuned V3 is significantly more sensitive to distant small objects than pretrained COCO;
+# raising track_high_thresh / new_track_thresh to 0.50 suppresses tiny background clutter while
+# track_low_thresh=0.20 preserves existing tracks across brief occlusions at 5 FPS.
+# Note: For multi-class tasks prioritizing tiny distant traffic lights, lower high/new to 0.35-0.45.
+# Keep configs/bytetrack-baseline.yaml unchanged for V1 benchmark reproducibility.
+tracker_type: botsort
+track_high_thresh: 0.50
+track_low_thresh: 0.20
+new_track_thresh: 0.50
+track_buffer: 30
+match_thresh: 0.90
+fuse_score: true
+gmc_method: sparseOptFlow
+proximity_thresh: 0.5
+appearance_thresh: 0.8
+with_reid: false
+model: auto
