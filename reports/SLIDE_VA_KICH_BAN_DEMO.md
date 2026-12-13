@@ -1,15 +1,15 @@
-# Nội dung Slide Thuyết trình (13 trang) & Khung Kịch bản Video Demo — N1-02A (Team 054)
+# Nội dung Slide Thuyết trình (14 trang) & Khung Kịch bản Video Demo — N1-02A (Team 054)
 
-**File PowerPoint đồng bộ:** `reports/N1-02A_Team054_Presentation.pptx` (16:9, kèm 4 biểu đồ độ nét cao & speaker notes từng trang).
+**File PowerPoint đồng bộ:** `reports/N1-02A_Team054_Presentation.pptx` (16:9, kèm 4 biểu đồ độ nét cao & speaker notes đủ 14/14 trang).
 
 ---
 
-## Phần A: Nội dung đầy đủ 13 Slide Thuyết trình (Đã cập nhật trọn bộ V1 → V2 → BoT-SORT → V3 Fine-tune + Web/Extension)
+## Phần A: Nội dung đầy đủ 14 Slide Thuyết trình (Đã cập nhật trọn bộ V1 → V2 → BoT-SORT → V3 Fine-tune + Web/Extension)
 
-### Slide 1 — Trang bìa
+### Slide 1 — Trang Intro mở đầu (Không chứa bảng thông số)
 - **Đề tài:** N1-02A — Tracking Bbox 2D bằng Detector + Tracker → CVAT (`BDD100K MOT 2020`)
-- **3 điểm nhấn:** `-32,78%` thời gian lao động (V1 qua QC độc lập) · `F1 72,28%` trên `clip05` ở V3 Fine-tune (`0` box nắp ca-pô khi tắt bộ lọc) · Hệ thống vận hành End-to-End (Web Live + Extension CVAT).
-- **Nhóm A-054:** Cù Việt Đức (`2A202603042`, Leader / Annotator) · Nguyễn Văn Hoà (`2A202603139`, Model / Pipeline) · Bùi Lê Đình Văn (`2A202603124`, CVAT) · Nguyễn Hán Trường Giang (`2A202603112`, QC độc lập) · Lê Quang Tuân (`2A202603052`, Tổng hợp số liệu & Báo cáo).
+- **Lộ trình 4 phần:** `01 Baseline V1` → `02 V2 & BoT-SORT` → `03 V3 Fine-tune (9 lớp)` → `04 Web + Extension (Vận hành 5 bước)`.
+- **Thành viên Nhóm A-054:** Cù Việt Đức (`2A202603042`, Leader / Annotator) · Nguyễn Văn Hoà (`2A202603139`, Model / Pipeline) · Bùi Lê Đình Văn (`2A202603124`, CVAT / Annotator) · Nguyễn Hán Trường Giang (`2A202603112`, QC độc lập).
 
 ### Slide 2 — Bài toán & 3 Chỉ số Đo Bắt buộc
 - Gán nhãn tracking 2D thủ công tốn rất nhiều công sức (pilot 60 ảnh đã mất `3h14p45s`).
@@ -74,6 +74,9 @@
 
 ### Slide 13 — Tổng kết, Giới hạn & Hướng phát triển
 - Tổng hợp 3 nhóm kết quả (đạt & vượt đề bài gốc · chuỗi tiến hóa V1→V3 · hệ thống vận hành & kỷ luật kỹ thuật), nêu minh bạch giới hạn thực nghiệm và 3 hướng mở rộng tiếp theo.
+
+### Slide 14 — Cảm ơn & Q&A (4 thành viên thực hiện)
+- Lời cảm ơn thầy/cô & mentor, link Web demo live (`https://team054-workflow.pages.dev`) và 4 thẻ vai trò thành viên thực hiện (`Cù Việt Đức`, `Nguyễn Văn Hoà`, `Bùi Lê Đình Văn`, `Nguyễn Hán Trường Giang`).
 
 ---
 

@@ -3,7 +3,7 @@
 **Tên đề tài:** Tracking bbox 2D bằng detector + tracker (`YOLO + ByteTrack → CVAT`)  
 **Khối / Lĩnh vực:** Giảm thao tác tay  
 **Dữ liệu:** BDD100K (MOT)  
-**Nhóm thực hiện:** Team 054 — Cù Việt Đức (Leader / Annotator), Nguyễn Văn Hoà (Kỹ thuật & Prelabel), Bùi Lê Đình Văn (Annotator chính / CVAT), Nguyễn Hán Trường Giang (QC độc lập), Lê Quang Tuân (Tổng hợp số liệu & Báo cáo)  
+**Nhóm thực hiện:** Team 054 — Cù Việt Đức (Leader / Annotator), Nguyễn Văn Hoà (Kỹ thuật & Prelabel), Bùi Lê Đình Văn (Annotator chính / CVAT), Nguyễn Hán Trường Giang (QC độc lập)  
 **Trạng thái tài liệu:** Bản hoàn chỉnh cuối kỳ (12/12/2026) — đã điền đầy đủ 100% số liệu benchmark V1 (4 bản qua QC độc lập của Giang), đối chiếu tự động bằng `src/eval_benchmark.py`, kết quả thử nghiệm cải tiến **V2** (`clip01`/`clip04`), thí nghiệm hậu kiểm **BoT-SORT** (`GMC` & `GMC + ReID`), kết quả **V3 Fine-tune `YOLO26m` trên BDD100K (9 lớp) + `BoT-SORT GMC` (`configs/botsort-v3.yaml`)**, và hệ thống mở rộng Web + Extension.
 
 ---
